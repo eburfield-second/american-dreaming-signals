@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Displacement Monitor — American Dreaming</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1a1a1a;
+    background: #fff;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .widget {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+
+  /* Header */
+  .header { margin-bottom: 24px; }
+  .header.embed-hidden { display: none; }
+  .brand {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 4px;
+  }
+  .title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1.2;
+  }
+  .tagline {
+    font-size: 14px;
+    color: #888;
+    font-style: italic;
+    margin-top: 2px;
+  }
+
+  /* Section 1: Scenario Dial */
+  .dial-section {
+    background: linear-gradient(135deg, #1e293b, #334155);
+    color: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .dial-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 8px;
+  }
+  .dial-score {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .dial-score .unit { font-size: 20px; font-weight: 400; color: rgba(255,255,255,0.6); }
+  .dial-status {
+    font-size: 15px;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 12px;
+  }
+  .dial-bar-container {
+    margin-bottom: 6px;
+  }
+  .dial-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.15);
+    position: relative;
+    overflow: visible;
+  }
+  .dial-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+  }
+  .dial-bar-marker {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 14px;
+    background: rgba(255,255,255,0.4);
+  }
+  .dial-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 4px;
+    gap: 20px;
+  }
+  .dial-labels span {
+    max-width: 48%;
+    line-height: 1.4;
+  }
+  .dial-labels span:last-child {
+    text-align: right;
+  }
+  .dial-direction {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.8);
+    margin-top: 10px;
+  }
+
+  /* Section headers */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 10px;
+    margin-top: 4px;
+  }
+
+  /* Section 2: Category Cards */
+  .card {
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .card-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+  .card-score-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-score {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .card-arrow {
+    font-size: 16px;
+  }
+  .arrow-up { color: #dc2626; }
+  .arrow-down { color: #16a34a; }
+  .arrow-stable { color: #9ca3af; }
+  .arrow-unknown { color: #d1d5db; }
+  .card-bar {
+    height: 4px;
+    background: #f1f5f9;
+    border-radius: 2px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .card-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+  .card-status {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.4;
+  }
+  .card-signals-note {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 4px;
+  }
+
+  /* Section 3: Threshold Tracker */
+  .threshold-section {
+    margin-top: 20px;
+    margin-bottom: 20px;
+  }
+  .threshold-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .threshold-row:last-child { border-bottom: none; }
+  .threshold-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .threshold-content { flex: 1; }
+  .threshold-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1a1a1a;
+  }
+  .threshold-detail {
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .threshold-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .badge-crossed { background: #dcfce7; color: #166534; }
+  .badge-approaching { background: #fef9c3; color: #854d0e; }
+  .badge-not-yet { background: #f3f4f6; color: #6b7280; }
+  .badge-pending-data { background: #e5e7eb; color: #9ca3af; }
+
+  /* Section 4: Assessment */
+  .assessment {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+  .assessment-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 6px;
+  }
+  .assessment-text {
+    font-size: 14px;
+    color: #334155;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  /* Lag note */
+  .lag-note {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border-left: 3px solid #d1d5db;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #e8e8e8;
+    font-size: 11px;
+    color: #999;
+  }
+  .footer.embed-hidden { display: none; }
+  .footer a { color: #888; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+  .footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .timestamp {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-bottom: 4px;
+  }
+
+  /* Sparklines */
+  .sparkline-inline {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 8px;
+    position: relative;
+  }
+  .sparkline-inline svg { display: block; }
+  .sparkline-lg { width: 120px; height: 30px; }
+  .sparkline-sm { width: 80px; height: 20px; }
+  .sparkline-tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #fff;
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+  }
+  .sparkline-tooltip.visible { display: block; }
+  .dial-sparkline-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .dial-sparkline-dates {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: rgba(255,255,255,0.4);
+    width: 120px;
+  }
+  .card-sparkline-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Loading / Error */
+  .loading {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+    font-size: 14px;
+  }
+  .error-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #dc2626;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="widget" id="widget">
+  <div class="loading" id="loading">Loading AI Displacement Monitor...</div>
+</div>
+
+<script>
+(function() {
+  var ENDPOINT = 'data/ai-displacement.json';
+  var REFRESH_MS = 30 * 60 * 1000;
+  var params = new URLSearchParams(window.location.search);
+  var isEmbed = params.get('embed') === 'true';
+
+  function scoreColor(score) {
+    if (score === null || score === undefined) return '#9ca3af';
+    if (score < 25) return '#3b82f6';
+    if (score < 40) return '#6366f1';
+    if (score < 60) return '#f59e0b';
+    if (score < 75) return '#f97316';
+    return '#ef4444';
+  }
+
+  function arrowClass(dir) {
+    if (dir === 'rising') return 'arrow-up';
+    if (dir === 'falling') return 'arrow-down';
+    if (dir === 'stable') return 'arrow-stable';
+    return 'arrow-unknown';
+  }
+
+  function thresholdIcon(status) {
+    if (status === 'crossed') return '\u2705';
+    if (status === 'approaching') return '\uD83D\uDFE1';
+    if (status === 'pending_data') return '\u23F3';
+    return '\uD83D\uDD34';
+  }
+
+  function thresholdBadgeClass(status) {
+    if (status === 'crossed') return 'badge-crossed';
+    if (status === 'approaching') return 'badge-approaching';
+    if (status === 'pending_data') return 'badge-pending-data';
+    return 'badge-not-yet';
+  }
+
+  function makeSVGSparkline(points, events, color, width, height) {
+    // points: [{date, score}], events: [{date, label, ...}]
+    if (!points || points.length < 2) return '';
+    var scores = points.map(function(p) { return p.score; });
+    var minS = Math.min.apply(null, scores);
+    var maxS = Math.max.apply(null, scores);
+    var range = maxS - minS || 1;
+    var pad = 2;
+    var vW = width;
+    var vH = height;
+
+    var pathParts = [];
+    var coords = [];
+    for (var i = 0; i < scores.length; i++) {
+      var x = (i / (scores.length - 1)) * vW;
+      var y = pad + ((maxS - scores[i]) / range) * (vH - 2 * pad);
+      coords.push({x: x, y: y});
+      pathParts.push((i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1));
+    }
+
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + vW + ' ' + vH + '" width="' + vW + '" height="' + vH + '" style="overflow:visible">';
+    svg += '<path d="' + pathParts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+
+    // Event markers
+    if (events && events.length > 0) {
+      var dateIdx = {};
+      for (var j = 0; j < points.length; j++) dateIdx[points[j].date] = j;
+      for (var k = 0; k < events.length; k++) {
+        var idx = dateIdx[events[k].date];
+        if (idx !== undefined && coords[idx]) {
+          svg += '<circle cx="' + coords[idx].x.toFixed(1) + '" cy="' + coords[idx].y.toFixed(1) + '" r="3" fill="#f59e0b" stroke="#fff" stroke-width="0.5" data-event="' + escHtml(events[k].label) + '"/>';
+        }
+      }
+    }
+
+    // Current value dot
+    if (coords.length > 0) {
+      var last = coords[coords.length - 1];
+      svg += '<circle cx="' + last.x.toFixed(1) + '" cy="' + last.y.toFixed(1) + '" r="2.5" fill="' + color + '"/>';
+    }
+
+    svg += '</svg>';
+    return svg;
+  }
+
+  function sparklineHTML(points, events, color, size) {
+    var w = size === 'lg' ? 120 : 80;
+    var h = size === 'lg' ? 30 : 20;
+    var cls = size === 'lg' ? 'sparkline-lg' : 'sparkline-sm';
+    return '<span class="sparkline-inline ' + cls + '">' + makeSVGSparkline(points, events, color, w, h) + '</span>';
+  }
+
+  function renderWidget(data) {
+    var w = document.getElementById('widget');
+    var embedClass = isEmbed ? ' embed-hidden' : '';
+    var score = data.scenario_score;
+    var hist = data.history || {};
+    var topSparkline = hist.top_level || [];
+    var catSparklines = hist.categories || {};
+    var histEvents = hist.events || [];
+    var html = '';
+
+    // Header
+    html += '<div style="margin:0 0 14px;padding:9px 12px;background:#fef3c7;color:#78350f;border-radius:6px;font-size:13px;line-height:1.4;"><strong>Historical snapshot.</strong> This monitor stopped updating on December 22, 2026.</div>';
+
+    html += '<div class="header' + embedClass + '">';
+    html += '<div class="brand">American Dreaming</div>';
+    html += '<div class="title">AI Displacement Monitor</div>';
+    html += '<div class="tagline">Tracking whether AI replaces knowledge workers in 3\u20135 years or 8\u201312 \u2014 and what the signals said.</div>';
+    html += '</div>';
+
+    // Section 1: Scenario Dial
+    html += '<div class="dial-section">';
+    html += '<div class="dial-label">Scenario B Accumulation</div>';
+    if (score !== null && score !== undefined) {
+      html += '<div class="dial-score">' + score + '<span class="unit">/100</span>';
+      if (topSparkline.length >= 2) {
+        html += sparklineHTML(topSparkline, histEvents, 'rgba(255,255,255,0.7)', 'lg');
+      }
+      html += '</div>';
+    } else {
+      html += '<div class="dial-score" style="font-size:24px;color:rgba(255,255,255,0.5)">Awaiting Data</div>';
+    }
+    html += '<div class="dial-status">' + escHtml(data.scenario_label) + '</div>';
+
+    // Score bar
+    var pct = (score !== null && score !== undefined) ? Math.min(100, Math.max(0, score)) : 0;
+    var color = scoreColor(score);
+    html += '<div class="dial-bar-container">';
+    html += '<div class="dial-bar">';
+    html += '<div class="dial-bar-fill" style="width:' + pct + '%;background:' + color + '"></div>';
+    html += '<div class="dial-bar-marker" style="left:50%"></div>';
+    html += '</div>';
+    html += '<div class="dial-labels"><span>Scenario A: Gradual displacement \u2014 knowledge work slowly augmented over 8\u201312 years</span><span>Scenario B: Fast disruption \u2014 AI replaces knowledge-work roles within 3\u20135 years</span></div>';
+    html += '</div>';
+
+    // Direction pill
+    var dirArrow = data.scenario_direction_arrow || '?';
+    var dirLabel = data.scenario_direction || 'insufficient_data';
+    if (dirLabel !== 'insufficient_data') {
+      html += '<div class="dial-direction">' + escHtml(dirArrow) + ' ' + escHtml(dirLabel.charAt(0).toUpperCase() + dirLabel.slice(1)) + '</div>';
+    }
+    html += '</div>';
+
+    // Section 2: Signal Categories
+    html += '<div class="section-label">Signal Categories</div>';
+    var cats = data.categories || [];
+    for (var i = 0; i < cats.length; i++) {
+      var cat = cats[i];
+      var catScore = cat.score;
+      var catPct = (catScore !== null && catScore !== undefined) ? Math.min(100, Math.max(0, catScore)) : 0;
+      var catColor = scoreColor(catScore);
+
+      html += '<div class="card">';
+      html += '<div class="card-top">';
+      html += '<span class="card-name">' + escHtml(cat.name) + '</span>';
+      html += '<div class="card-score-row">';
+      if (catScore !== null && catScore !== undefined) {
+        html += '<span class="card-score">' + catScore + '</span>';
+      } else {
+        html += '<span class="card-score" style="color:#9ca3af;font-size:13px">N/A</span>';
+      }
+      var catSpark = catSparklines[cat.id] || [];
+      if (catSpark.length >= 2) {
+        html += sparklineHTML(catSpark, [], catColor, 'sm');
+      }
+      html += '<span class="card-arrow ' + arrowClass(cat.direction) + '">' + escHtml(cat.direction_arrow) + '</span>';
+      html += '</div></div>';
+
+      html += '<div class="card-bar"><div class="card-bar-fill" style="width:' + catPct + '%;background:' + catColor + '"></div></div>';
+      html += '<div class="card-status">' + escHtml(cat.status_line) + '</div>';
+      if (cat.signal_count > 0) {
+        html += '<div class="card-signals-note">' + cat.signal_count + ' signal' + (cat.signal_count !== 1 ? 's' : '') + ' tracked</div>';
+      }
+      html += '</div>';
+    }
+
+    // Section 3: Threshold Tracker
+    var thresholds = data.thresholds || [];
+    if (thresholds.length > 0) {
+      html += '<div class="threshold-section">';
+      html += '<div class="section-label">Threshold Tracker</div>';
+      for (var t = 0; t < thresholds.length; t++) {
+        var thr = thresholds[t];
+        html += '<div class="threshold-row">';
+        html += '<span class="threshold-icon">' + thresholdIcon(thr.status) + '</span>';
+        html += '<div class="threshold-content">';
+        html += '<div class="threshold-label">' + escHtml(thr.label) + '</div>';
+        html += '<div class="threshold-detail">' + escHtml(thr.description) + ' (Current: ' + escHtml(thr.current_value) + ')</div>';
+        html += '</div>';
+        var statusLabel = thr.status.toUpperCase().replace(/_/g, ' ');
+        html += '<span class="threshold-badge ' + thresholdBadgeClass(thr.status) + '">' + statusLabel + '</span>';
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+
+    // Section 4: Assessment
+    html += '<div class="assessment">';
+    html += '<div class="assessment-label">What This Means</div>';
+    html += '<div class="assessment-text">' + escHtml(data.what_this_means) + '</div>';
+    html += '</div>';
+
+    // Lag note
+
+    // Footer
+    html += '<div class="footer' + embedClass + '">';
+    html += '<div class="timestamp">' + escHtml(data.last_updated_note) + '</div>';
+    html += '<div class="footer-row">';
+    html += '<span>Snapshot of December 22, 2026</span>';
+    html += '<a href="#">American Dreaming</a>';
+    html += '</div></div>';
+
+    w.innerHTML = html;
+  }
+
+  function escHtml(str) {
+    if (!str) return '';
+    var d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function showError(msg) {
+    document.getElementById('widget').innerHTML =
+      '<div class="error-state">' + escHtml(msg) + '</div>';
+  }
+
+  async function loadData() {
+    try {
+      var resp = await fetch(ENDPOINT);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      var data = await resp.json();
+      if (data.error) {
+        showError(data.error);
+        return;
+      }
+      renderWidget(data);
+    } catch (e) {
+      showError('Unable to load data. Retrying...');
+      setTimeout(loadData, 60000);
+    }
+  }
+
+  loadData();
+})();
+</script>
+</body>
+</html>

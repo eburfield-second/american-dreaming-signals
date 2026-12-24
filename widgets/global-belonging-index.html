@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Belonging Index — American Dreaming</title>
+<script src="./d3.v7.min.js"></script>
+<script src="./topojson.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #2D2D2D;
+    background: #fff;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .widget {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  /* Header */
+  .brand {
+    font-family: 'Montserrat', 'Trebuchet MS', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #5B8FA3;
+    margin-bottom: 6px;
+  }
+  .title {
+    font-family: 'Montserrat', 'Trebuchet MS', Arial, sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: #2D2D2D;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .tagline {
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 32px;
+  }
+
+  /* Section headers */
+  .section-header {
+    margin-bottom: 16px;
+  }
+  .section-label {
+    font-family: 'Montserrat', 'Trebuchet MS', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #5B8FA3;
+    margin-bottom: 4px;
+  }
+  .section-title {
+    font-family: 'Montserrat', 'Trebuchet MS', Arial, sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #2D2D2D;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: #999;
+    margin-top: 2px;
+  }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid #EEE;
+    margin: 36px 0;
+  }
+
+  /* World choropleth */
+  .map-container {
+    position: relative;
+    width: 100%;
+    background: #FAFAFA;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .map-container svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Legend */
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .legend-label {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 10px;
+    color: #999;
+    white-space: nowrap;
+  }
+  .legend-bar {
+    flex: 1;
+    max-width: 240px;
+    height: 8px;
+    border-radius: 4px;
+  }
+  .legend-note {
+    font-size: 10px;
+    color: #CCC;
+    margin-bottom: 16px;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: #fff;
+    border: 1px solid #E0E0E0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #2D2D2D;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    line-height: 1.6;
+    max-width: 240px;
+  }
+  .tooltip.visible { opacity: 1; }
+  .tooltip-name {
+    font-family: 'Montserrat', 'Trebuchet MS', Arial, sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #2D2D2D;
+    margin-bottom: 4px;
+  }
+  .tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .tooltip-label { color: #999; }
+  .tooltip-value { font-weight: 600; }
+  .tooltip-quadrant {
+    margin-top: 5px;
+    font-size: 10px;
+    font-family: 'Montserrat', 'Trebuchet MS', Arial, sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* Quadrant chart */
+  .chart-container {
+    position: relative;
+    width: 100%;
+    height: 520px;
+    margin-bottom: 16px;
+  }
+  .chart-container svg { width: 100%; height: 100%; }
+  .quadrant-label {
+    font-family: 'Montserrat', 'Trebuchet MS', Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    fill: #CCC;
+    pointer-events: none;
+  }
+  .axis-label {
+    font-family: 'Montserrat', 'Trebuchet MS', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    fill: #999;
+  }
+  .dot {
+    cursor: pointer;
+    transition: r 0.2s ease;
+  }
+  .dot:hover { r: 8; }
+  .q-tooltip {
+    position: absolute;
+    background: #333;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1.4;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    max-width: 220px;
+  }
+  .q-tooltip strong { color: #7EC8E3; }
+
+  /* Methodology */
+  .methodology {
+    font-size: 11px;
+    color: #999;
+    border-top: 1px solid #EEE;
+    padding-top: 16px;
+    margin-top: 16px;
+  }
+  .methodology summary {
+    cursor: pointer;
+    font-family: 'Montserrat', 'Trebuchet MS', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #999;
+  }
+  .methodology p { margin: 8px 0; }
+
+  /* Footer */
+  .footer {
+    font-size: 10px;
+    color: #CCC;
+    margin-top: 24px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="widget">
+
+  <!-- Header -->
+  <div class="brand">American Dreaming</div>
+  <div class="title">Global Belonging Index</div>
+  <div class="tagline">20 countries — social fabric, fiscal resilience, and structural risk</div>
+
+  <!-- SECTION 1: World Choropleth -->
+  <div class="section-header">
+    <div class="section-label">01 — World Map</div>
+    <div class="section-title">Belonging by Country</div>
+    <div class="section-sub">Composite of Ownership, Agency, and Community Resilience — 0–100 scale</div>
+  </div>
+
+  <div class="map-container" id="world-map-container">
+    <!-- D3 renders here -->
+  </div>
+
+  <div class="legend-row">
+    <span class="legend-label">Low belonging</span>
+    <canvas id="legend-bar" class="legend-bar" width="240" height="8"></canvas>
+    <span class="legend-label">High belonging</span>
+  </div>
+  <div class="legend-note">Gray = no data in v0.1 (20 countries scored)</div>
+
+  <hr class="divider">
+
+  <!-- SECTION 2: Quadrant Map -->
+  <div class="section-header">
+    <div class="section-label">02 — Quadrant Analysis</div>
+    <div class="section-title">Belonging × Shock Absorption</div>
+    <div class="section-sub">Where social fabric meets fiscal resilience — median split across 20 countries</div>
+  </div>
+
+  <div class="chart-container" id="quadrant-chart"></div>
+  <div class="q-tooltip" id="q-tooltip"></div>
+
+  <!-- Methodology -->
+  <details class="methodology">
+    <summary>Methodology &amp; Sources</summary>
+    <p><strong>Belonging Index:</strong> Composite of Ownership (WID wealth/income distribution, World Bank Gini),
+    Agency (ILO union density, CB coverage, labour share), and Community Resilience (WVS trust, IDEA voter turnout).
+    v0.1 — 9 indicators, equal-weighted within dimensions. US ranks 17th of 20.</p>
+    <p><strong>Shock Absorption:</strong> Fiscal headroom measured by debt-to-GDP (IMF/WB, inverted),
+    current account balance (WB), reserve currency status (tiered), and central bank independence (Garriga CBI proxy).
+    Equal-weighted, 0–100 scale.</p>
+    <p><strong>Quadrants:</strong> Median split. Upper-right = Resilient (high belonging + high fiscal headroom).
+    Lower-left = Structurally Fragile. Upper-left = Stable But Hollow. Lower-right = Fragile Stability.</p>
+    <p><strong>Coverage:</strong> 20 countries in v0.1. Expansion to 40+ countries planned for v0.2.</p>
+  </details>
+
+  <div class="footer">Phase C — Global Belonging Index v0.1 + Shock Absorption Capacity &middot; March 2026</div>
+</div>
+
+<div class="tooltip" id="map-tooltip"></div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+var DATA = [
+  {"iso3": "USA", "iso_n": 840,  "name": "United States",  "belonging": 39.9, "shock": 60.6},
+  {"iso3": "GBR", "iso_n": 826,  "name": "United Kingdom", "belonging": 52.5, "shock": 58.1},
+  {"iso3": "DEU", "iso_n": 276,  "name": "Germany",        "belonging": 59.8, "shock": 78.6},
+  {"iso3": "FRA", "iso_n": 250,  "name": "France",         "belonging": 59.4, "shock": 59.1},
+  {"iso3": "NOR", "iso_n": 578,  "name": "Norway",         "belonging": 78.1, "shock": 80.7},
+  {"iso3": "SWE", "iso_n": 752,  "name": "Sweden",         "belonging": 82.6, "shock": 70.3},
+  {"iso3": "CHE", "iso_n": 756,  "name": "Switzerland",    "belonging": 57.4, "shock": 85.4},
+  {"iso3": "JPN", "iso_n": 392,  "name": "Japan",          "belonging": 42.7, "shock": 49.6},
+  {"iso3": "IND", "iso_n": 356,  "name": "India",          "belonging": 44.1, "shock": 41.5},
+  {"iso3": "CHN", "iso_n": 156,  "name": "China",          "belonging": 61.9, "shock": 41.4},
+  {"iso3": "DNK", "iso_n": 208,  "name": "Denmark",        "belonging": 86.5, "shock": 77.8},
+  {"iso3": "KOR", "iso_n": 410,  "name": "South Korea",    "belonging": 46.2, "shock": 55.7},
+  {"iso3": "BRA", "iso_n": 76,   "name": "Brazil",         "belonging": 36.6, "shock": 41.7},
+  {"iso3": "MEX", "iso_n": 484,  "name": "Mexico",         "belonging": 16.8, "shock": 46.8},
+  {"iso3": "AUS", "iso_n": 36,   "name": "Australia",      "belonging": 64.0, "shock": 60.5},
+  {"iso3": "CAN", "iso_n": 124,  "name": "Canada",         "belonging": 54.9, "shock": 51.7},
+  {"iso3": "POL", "iso_n": 616,  "name": "Poland",         "belonging": 45.7, "shock": 52.0},
+  {"iso3": "NLD", "iso_n": 528,  "name": "Netherlands",    "belonging": 73.8, "shock": 84.2},
+  {"iso3": "ARG", "iso_n": 32,   "name": "Argentina",      "belonging": 46.7, "shock": 25.7},
+  {"iso3": "ZAF", "iso_n": 710,  "name": "South Africa",   "belonging": 20.3, "shock": 39.0}
+];
+
+var BEL_MEDIAN  = 54.9;
+var SHOCK_MEDIAN = 58.1;
+
+// Build lookup by numeric ISO id
+var dataByNumeric = {};
+DATA.forEach(function(d) { dataByNumeric[d.iso_n] = d; });
+
+// ─── COLOR HELPERS ──────────────────────────────────────────────────────────
+// Sequential: #FDE8D8 (low) → #5B8FA3 (high)
+var colorScale = d3.scaleSequential()
+  .domain([0, 100])
+  .interpolator(d3.interpolateRgb("#FDE8D8", "#5B8FA3"));
+
+function quadrantLabel(d) {
+  if (d.belonging >= BEL_MEDIAN && d.shock >= SHOCK_MEDIAN) return ["RESILIENT", "#4CAF50", "#E8F5E9"];
+  if (d.belonging < BEL_MEDIAN  && d.shock < SHOCK_MEDIAN)  return ["STRUCTURALLY FRAGILE", "#E53935", "#FFEBEE"];
+  if (d.belonging < BEL_MEDIAN  && d.shock >= SHOCK_MEDIAN) return ["STABLE BUT HOLLOW", "#FF9800", "#FFF3E0"];
+  return ["FRAGILE STABILITY", "#42A5F5", "#E3F2FD"];
+}
+function dotColor(d) { return quadrantLabel(d)[0] === "RESILIENT" ? "#4CAF50" :
+  quadrantLabel(d)[0] === "STRUCTURALLY FRAGILE" ? "#E53935" :
+  quadrantLabel(d)[0] === "STABLE BUT HOLLOW" ? "#FF9800" : "#42A5F5"; }
+
+// ─── LEGEND GRADIENT ────────────────────────────────────────────────────────
+(function() {
+  var canvas = document.getElementById('legend-bar');
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width;
+  for (var i = 0; i < W; i++) {
+    ctx.fillStyle = colorScale(i / W * 100);
+    ctx.fillRect(i, 0, 1, canvas.height);
+  }
+})();
+
+// ─── WORLD CHOROPLETH ────────────────────────────────────────────────────────
+var mapContainer = document.getElementById('world-map-container');
+var mapTooltip   = document.getElementById('map-tooltip');
+var mapW = 960, mapH = 480;
+
+var mapSvg = d3.select('#world-map-container').append('svg')
+  .attr('viewBox', '0 0 ' + mapW + ' ' + mapH)
+  .style('width', '100%')
+  .style('height', 'auto')
+  .style('background', '#FAFAFA');
+
+var projection = d3.geoNaturalEarth1()
+  .scale(153)
+  .translate([mapW / 2, mapH / 2]);
+
+var path = d3.geoPath().projection(projection);
+
+// Graticule
+var graticule = d3.geoGraticule();
+mapSvg.append('path')
+  .datum(graticule())
+  .attr('d', path)
+  .attr('fill', 'none')
+  .attr('stroke', '#E8E8E8')
+  .attr('stroke-width', 0.4);
+
+// Load world TopoJSON (self-hosted, no CDN dependency)
+d3.json('./countries-110m.json').then(function(world) {
+  var countries = topojson.feature(world, world.objects.countries);
+
+  mapSvg.selectAll('.country')
+    .data(countries.features)
+    .enter().append('path')
+    .attr('class', 'country')
+    .attr('d', path)
+    .attr('fill', function(feature) {
+      var d = dataByNumeric[+feature.id];
+      return d ? colorScale(d.belonging) : '#E8E8E8';
+    })
+    .attr('stroke', '#fff')
+    .attr('stroke-width', 0.5)
+    .style('cursor', function(feature) {
+      return dataByNumeric[+feature.id] ? 'pointer' : 'default';
+    })
+    .on('mousemove', function(event, feature) {
+      var d = dataByNumeric[+feature.id];
+      if (!d) return;
+      var q = quadrantLabel(d);
+      mapTooltip.innerHTML =
+        '<div class="tooltip-name">' + d.name + '</div>' +
+        '<div class="tooltip-row"><span class="tooltip-label">Belonging</span><span class="tooltip-value">' + d.belonging.toFixed(1) + '</span></div>' +
+        '<div class="tooltip-row"><span class="tooltip-label">Shock Abs.</span><span class="tooltip-value">' + d.shock.toFixed(1) + '</span></div>' +
+        '<span class="tooltip-quadrant" style="color:' + q[1] + ';background:' + q[2] + '">' + q[0] + '</span>';
+      mapTooltip.classList.add('visible');
+      mapTooltip.style.left = (event.clientX + 14) + 'px';
+      mapTooltip.style.top  = (event.clientY - 10) + 'px';
+    })
+    .on('mouseleave', function() {
+      mapTooltip.classList.remove('visible');
+    });
+
+  // Country borders
+  mapSvg.append('path')
+    .datum(topojson.mesh(world, world.objects.countries, function(a, b) { return a !== b; }))
+    .attr('d', path)
+    .attr('fill', 'none')
+    .attr('stroke', '#fff')
+    .attr('stroke-width', 0.5);
+
+}).catch(function(err) {
+  // Fallback if CDN unavailable
+  d3.select('#world-map-container').append('div')
+    .style('padding', '40px')
+    .style('text-align', 'center')
+    .style('color', '#CCC')
+    .style('font-size', '12px')
+    .text('World map failed to load. Please refresh the page.');
+});
+
+// ─── QUADRANT CHART ──────────────────────────────────────────────────────────
+(function() {
+  var container = document.getElementById('quadrant-chart');
+  var W = container.offsetWidth || 900;
+  var H = 520;
+  var margin = {top: 30, right: 30, bottom: 50, left: 55};
+  var w = W - margin.left - margin.right;
+  var h = H - margin.top - margin.bottom;
+
+  var svg = d3.select('#quadrant-chart').append('svg')
+    .attr('viewBox', '0 0 ' + W + ' ' + H)
+    .append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+  var x = d3.scaleLinear().domain([0, 100]).range([0, w]);
+  var y = d3.scaleLinear().domain([0, 100]).range([h, 0]);
+
+  // Quadrant backgrounds
+  svg.append('rect').attr('x', x(BEL_MEDIAN)).attr('y', 0)
+    .attr('width', w - x(BEL_MEDIAN)).attr('height', y(SHOCK_MEDIAN))
+    .attr('fill', '#E8F5E9').attr('opacity', 0.4);
+  svg.append('rect').attr('x', 0).attr('y', y(SHOCK_MEDIAN))
+    .attr('width', x(BEL_MEDIAN)).attr('height', h - y(SHOCK_MEDIAN))
+    .attr('fill', '#FFEBEE').attr('opacity', 0.4);
+  svg.append('rect').attr('x', 0).attr('y', 0)
+    .attr('width', x(BEL_MEDIAN)).attr('height', y(SHOCK_MEDIAN))
+    .attr('fill', '#FFF3E0').attr('opacity', 0.3);
+  svg.append('rect').attr('x', x(BEL_MEDIAN)).attr('y', y(SHOCK_MEDIAN))
+    .attr('width', w - x(BEL_MEDIAN)).attr('height', h - y(SHOCK_MEDIAN))
+    .attr('fill', '#E3F2FD').attr('opacity', 0.3);
+
+  // Quadrant labels
+  svg.append('text').attr('class', 'quadrant-label')
+    .attr('x', x(BEL_MEDIAN) + (w - x(BEL_MEDIAN))/2).attr('y', 16).attr('text-anchor', 'middle')
+    .text('RESILIENT');
+  svg.append('text').attr('class', 'quadrant-label')
+    .attr('x', x(BEL_MEDIAN)/2).attr('y', h - 8).attr('text-anchor', 'middle')
+    .text('STRUCTURALLY FRAGILE');
+  svg.append('text').attr('class', 'quadrant-label')
+    .attr('x', x(BEL_MEDIAN)/2).attr('y', 16).attr('text-anchor', 'middle')
+    .text('STABLE BUT HOLLOW');
+  svg.append('text').attr('class', 'quadrant-label')
+    .attr('x', x(BEL_MEDIAN) + (w - x(BEL_MEDIAN))/2).attr('y', h - 8).attr('text-anchor', 'middle')
+    .text('FRAGILE STABILITY');
+
+  // Median lines
+  svg.append('line').attr('x1', x(BEL_MEDIAN)).attr('x2', x(BEL_MEDIAN)).attr('y1', 0).attr('y2', h)
+    .attr('stroke', '#DDD').attr('stroke-width', 1).attr('stroke-dasharray', '4,3');
+  svg.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(SHOCK_MEDIAN)).attr('y2', y(SHOCK_MEDIAN))
+    .attr('stroke', '#DDD').attr('stroke-width', 1).attr('stroke-dasharray', '4,3');
+
+  // Axes
+  svg.append('g').attr('transform', 'translate(0,' + h + ')')
+    .call(d3.axisBottom(x).ticks(5))
+    .selectAll('text').attr('fill', '#999').attr('font-size', '10px');
+  svg.append('g')
+    .call(d3.axisLeft(y).ticks(5))
+    .selectAll('text').attr('fill', '#999').attr('font-size', '10px');
+
+  // Axis labels
+  svg.append('text').attr('class', 'axis-label')
+    .attr('x', w/2).attr('y', h + 40).attr('text-anchor', 'middle')
+    .text('Belonging Index →');
+  svg.append('text').attr('class', 'axis-label')
+    .attr('transform', 'rotate(-90)').attr('x', -h/2).attr('y', -42).attr('text-anchor', 'middle')
+    .text('Shock Absorption →');
+
+  // Dots
+  var qtt = d3.select('#q-tooltip');
+  svg.selectAll('.dot').data(DATA).enter()
+    .append('circle').attr('class', 'dot')
+    .attr('cx', function(d) { return x(d.belonging); })
+    .attr('cy', function(d) { return y(d.shock); })
+    .attr('r', 6)
+    .attr('fill', function(d) { return dotColor(d); })
+    .attr('stroke', '#fff').attr('stroke-width', 1.5)
+    .attr('opacity', 0.85)
+    .on('mouseover', function(event, d) {
+      qtt.style('opacity', 1)
+        .html('<strong>' + d.name + '</strong><br>' +
+          'Belonging: ' + d.belonging + '<br>' +
+          'Shock Absorption: ' + d.shock.toFixed(1))
+        .style('left', (event.offsetX + 12) + 'px')
+        .style('top', (event.offsetY - 10) + 'px');
+    })
+    .on('mouseout', function() { qtt.style('opacity', 0); });
+
+  // Country labels
+  svg.selectAll('.country-label').data(DATA).enter()
+    .append('text')
+    .attr('x', function(d) { return x(d.belonging) + 8; })
+    .attr('y', function(d) { return y(d.shock) + 3; })
+    .attr('font-size', '9px')
+    .attr('font-family', "'Open Sans', sans-serif")
+    .attr('font-weight', '600')
+    .attr('fill', '#666')
+    .text(function(d) { return d.iso3; });
+})();
+</script>
+</body>
+</html>

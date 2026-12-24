@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Universal Basic Ownership</title>
+  <style>
+    :root {
+      --bg: #0c0c0c;
+      --text: #d4cdc4;
+      --text-bright: #f0ebe4;
+      --text-muted: #6b6357;
+      --text-faint: #3a3632;
+      --accent: #c2704e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", Times, serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 1.8rem 2.5rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      z-index: 10;
+    }
+
+    section {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12vh 8vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+
+    section.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Navigation affordances */
+    .nav-hint {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 300ms ease;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .nav-hint:hover { opacity: 1; }
+    .nav-hint.left { left: 0; }
+    .nav-hint.right { right: 0; }
+    .nav-hint span {
+      color: var(--text-faint);
+      font-size: 1.8rem;
+      font-weight: 200;
+      font-family: -apple-system, sans-serif;
+    }
+    .title-prompt {
+      color: var(--text-faint);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-top: 3rem;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.7; }
+    }
+
+    .content {
+      max-width: 720px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    h1 {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-weight: 300;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.35;
+      color: var(--text-bright);
+      margin-bottom: 2.5rem;
+    }
+
+    h1 br { line-height: 1.6; }
+
+    .pivot h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      margin-bottom: 0;
+    }
+
+    .title-slide .content { text-align: center; }
+    .title-slide h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      margin-bottom: 2rem;
+    }
+    .title-slide .subtitle {
+      color: var(--text-faint);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    p {
+      font-size: clamp(1rem, 1.6vw, 1.15rem);
+      line-height: 1.75;
+      margin-bottom: 1.3rem;
+      max-width: 620px;
+    }
+
+    p:last-child { margin-bottom: 0; }
+
+    .kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      color: var(--text-bright);
+      line-height: 1.6;
+    }
+
+    .contrast {
+      color: var(--accent);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+    }
+
+    /* — Stats section — */
+    .stats {
+      display: flex;
+      flex-direction: column;
+      gap: 2.8rem;
+    }
+
+    .stat-numbers {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 200;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      color: var(--text-bright);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-numbers .arrow {
+      color: var(--text-faint);
+      margin: 0 0.6rem;
+      font-weight: 300;
+    }
+
+    .stat-numbers .to {
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* — Chart section — */
+    .chart-container {
+      margin: 2rem 0 2.5rem;
+      max-width: 660px;
+    }
+
+    .chart-container svg {
+      width: 100%;
+      height: auto;
+    }
+
+    .chart-source {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      color: var(--text-faint);
+      margin-top: 1rem;
+    }
+
+    /* — Repairs section — */
+    .repairs {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .repair h2 {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 400;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+    }
+
+    .repair p {
+      font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+      line-height: 1.7;
+      margin-bottom: 0;
+    }
+
+    /* — Proof section — */
+    .proof {
+      margin-bottom: 1.5rem;
+    }
+
+    .proof strong {
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    /* — Close — */
+    .final {
+      color: var(--text-bright);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 300;
+      font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+      margin-top: 2rem;
+    }
+
+    /* — Slide counter — */
+    .slide-counter {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: var(--text-faint);
+      z-index: 20;
+      user-select: none;
+    }
+
+    /* — Responsive — */
+    @media (max-width: 768px) {
+      section { padding: 10vh 7vw; }
+      .header { padding: 1.2rem 1.5rem; }
+    }
+
+    @media (max-width: 480px) {
+      section { padding: 12vh 6vw; }
+      .stat-numbers { font-size: 2rem; }
+    }
+
+    /* — Print — */
+    @media print {
+      html, body { overflow: visible; height: auto; }
+      body { background: #fff; color: #1a1a1a; }
+      .header { position: static; color: #999; padding: 1rem 0; border-bottom: 1px solid #ddd; }
+      section {
+        position: static !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        min-height: auto;
+        padding: 2rem 0;
+        page-break-after: always;
+        page-break-inside: avoid;
+      }
+      h1 { color: #1a1a1a; font-size: 1.8rem; }
+      p { color: #333; }
+      .stat-numbers { color: #1a1a1a; }
+      .stat-numbers .to { color: #c2704e; }
+      .stat-numbers .arrow { color: #999; }
+      .stat-label { color: #666; }
+      .contrast { color: #c2704e; }
+      .repair h2 { color: #c2704e; }
+      .final { color: #1a1a1a; }
+      .slide-counter, .nav-hint, .title-prompt { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">Universal Basic Ownership &middot; March 2026</div>
+<div class="slide-counter" id="counter"></div>
+<div class="nav-hint left" id="nav-left"><span>&#8249;</span></div>
+<div class="nav-hint right" id="nav-right"><span>&#8250;</span></div>
+
+
+<!-- 0. TITLE -->
+<section class="title-slide">
+  <div class="content">
+    <h1>Universal Basic Ownership</h1>
+    <p class="subtitle">March 2026</p>
+    <p class="title-prompt">click or press &rarr; to begin</p>
+  </div>
+</section>
+
+
+<!-- 1. THE FEELING -->
+<section>
+  <div class="content">
+    <h1>Something broke<br>and we all felt it.</h1>
+    <p>At some point in the last fifty years, the economy stopped being something you could own a piece of — and started being something that owned you.</p>
+    <p>This is not a partisan feeling. It's the lived experience of most Americans — and the unspoken anxiety of everyone in this room.</p>
+  </div>
+</section>
+
+
+<!-- 2. THE WEIGHT -->
+<section>
+  <div class="content">
+    <h1>Democracy at risk. Everything expensive and arbitrary. A loneliness epidemic. A mental health crisis.</h1>
+    <p>And underneath all of it — a growing certainty that AI is about to make it worse.</p>
+  </div>
+</section>
+
+
+<!-- 3. THE REFRAME -->
+<section>
+  <div class="content">
+    <h1>AI didn't cause this.<br>AI will make it undeniable.</h1>
+    <p>The fracture was already there. AI will remove the remaining buffers — the jobs that still feel stable, the productivity gains that still trickle down, the sense that the system is basically working.</p>
+    <p>AI won't break the thing. It will reveal the break was always there.</p>
+  </div>
+</section>
+
+
+<!-- 4. ETHOS -->
+<section>
+  <div class="content">
+    <h1>We've been solving<br>the wrong problem.</h1>
+    <p>Smart people. Good intentions. We've been pouring resources into redistribution — income, services, access — because that's the vocabulary we had.</p>
+    <p>But the break isn't income.</p>
+    <p class="kicker">The break is ownership.</p>
+    <p>We lost the word for the disease. We've been treating symptoms ever since.</p>
+  </div>
+</section>
+
+
+<!-- 5. THE VOLTA -->
+<section class="pivot">
+  <div class="content">
+    <h1>Ownership.</h1>
+  </div>
+</section>
+
+
+<!-- 6. PATHOS — INSTITUTIONAL -->
+<section>
+  <div class="content">
+    <h1>The place you belonged to.</h1>
+    <p>The oat mill that moved. The savings bank that got bought. The cooperative that dissolved.</p>
+    <p>A hundred years ago, a quarter of the American economy ran through structures owned by the people who used them. Credit unions. Mutual insurers. Cooperatives. Community banks.</p>
+    <p class="kicker">Today: three cents on the dollar.</p>
+  </div>
+</section>
+
+
+<!-- 7. PATHOS — INDIVIDUAL -->
+<section>
+  <div class="content">
+    <h1>The thing you worked for.</h1>
+    <p>The house you can't buy. The 401(k) that gave you exposure without control. The pension that became your problem.</p>
+    <p>We shifted a hundred million Americans from owners to passengers — exposed to every shock, governing nothing.</p>
+  </div>
+</section>
+
+
+<!-- 8. PATHOS — COMMONS -->
+<section>
+  <div class="content">
+    <h1>The value you created.</h1>
+    <p>Every day you teach a machine how you think. How you write. How you solve problems. Your judgment, your expertise, your workarounds — the things that make you hard to replace. You're training it to do your job.</p>
+    <p>You don't own any of it. You can't take it with you. The company that owns it is worth two trillion dollars.</p>
+  </div>
+</section>
+
+
+<!-- 9. THE THREAD -->
+<section class="pivot">
+  <div class="content">
+    <h1>Same loss underneath all three.</h1>
+    <p>Something personal. Generated by you or your community. Quietly taken while you weren't watching.</p>
+  </div>
+</section>
+
+
+<!-- 10. LOGOS — THE NUMBERS -->
+<section>
+  <div class="content">
+    <h1>Here is the loss, measured.</h1>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-numbers">
+          <span class="from">25%</span><span class="arrow"> → </span><span class="to">3%</span>
+        </div>
+        <div class="stat-label">Mutual and cooperative share of the US economy</div>
+      </div>
+      <div class="stat">
+        <div class="stat-numbers">
+          <span class="from">35%</span><span class="arrow"> → </span><span class="to">10%</span>
+        </div>
+        <div class="stat-label">Union membership</div>
+      </div>
+      <div class="stat">
+        <div class="stat-numbers">
+          <span class="from">69%</span><span class="arrow"> → </span><span class="to">16%</span>
+        </div>
+        <div class="stat-label">Community banking share</div>
+      </div>
+      <div class="stat">
+        <div class="stat-numbers">
+          <span class="from">92%</span><span class="arrow"> → </span><span class="to">50%</span>
+        </div>
+        <div class="stat-label">Children who earn more than their parents</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 11. LOGOS — THE CHART -->
+<section>
+  <div class="content">
+    <h1>This is not decay.<br>This is dismantling.</h1>
+
+    <div class="chart-container">
+      <svg viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c2704e" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#c2704e" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+
+        <!-- X axis -->
+        <line x1="60" y1="310" x2="660" y2="310" stroke="#2a2a2a" stroke-width="1"/>
+
+        <!-- Y axis reference lines -->
+        <line x1="60" y1="50" x2="660" y2="50" stroke="#1a1a1a" stroke-width="0.5" stroke-dasharray="2,4"/>
+        <line x1="60" y1="115" x2="660" y2="115" stroke="#1a1a1a" stroke-width="0.5" stroke-dasharray="2,4"/>
+        <line x1="60" y1="180" x2="660" y2="180" stroke="#1a1a1a" stroke-width="0.5" stroke-dasharray="2,4"/>
+        <line x1="60" y1="245" x2="660" y2="245" stroke="#1a1a1a" stroke-width="0.5" stroke-dasharray="2,4"/>
+
+        <!-- Y axis labels -->
+        <text x="52" y="54" fill="#3a3a3a" font-family="-apple-system, sans-serif" font-size="9" text-anchor="end">100</text>
+        <text x="52" y="119" fill="#3a3a3a" font-family="-apple-system, sans-serif" font-size="9" text-anchor="end">75</text>
+        <text x="52" y="184" fill="#3a3a3a" font-family="-apple-system, sans-serif" font-size="9" text-anchor="end">50</text>
+        <text x="52" y="249" fill="#3a3a3a" font-family="-apple-system, sans-serif" font-size="9" text-anchor="end">25</text>
+        <text x="52" y="314" fill="#3a3a3a" font-family="-apple-system, sans-serif" font-size="9" text-anchor="end">0</text>
+
+        <!-- X axis labels -->
+        <text x="60" y="335" fill="#4a4a4a" font-family="-apple-system, sans-serif" font-size="11" text-anchor="middle">1940</text>
+        <text x="203" y="335" fill="#4a4a4a" font-family="-apple-system, sans-serif" font-size="11" text-anchor="middle">1960</text>
+        <text x="346" y="335" fill="#4a4a4a" font-family="-apple-system, sans-serif" font-size="11" text-anchor="middle">1980</text>
+        <text x="489" y="335" fill="#4a4a4a" font-family="-apple-system, sans-serif" font-size="11" text-anchor="middle">2000</text>
+        <text x="631" y="335" fill="#4a4a4a" font-family="-apple-system, sans-serif" font-size="11" text-anchor="middle">2020</text>
+
+        <!-- Subtle vertical grid lines -->
+        <line x1="203" y1="50" x2="203" y2="310" stroke="#1a1a1a" stroke-width="1"/>
+        <line x1="346" y1="50" x2="346" y2="310" stroke="#1a1a1a" stroke-width="1"/>
+        <line x1="489" y1="50" x2="489" y2="310" stroke="#1a1a1a" stroke-width="1"/>
+        <line x1="631" y1="50" x2="631" y2="310" stroke="#1a1a1a" stroke-width="1"/>
+
+        <!-- Chart title -->
+        <text x="60" y="38" fill="#6b6357" font-family="-apple-system, sans-serif" font-size="11" letter-spacing="1.5" font-weight="400">THE BELONGING INDEX</text>
+
+        <!-- Area fill — real composite data, 3-yr moving average, 1940–2024 -->
+        <path d="M 60,132 L 67,127 L 74,114 L 81,91 L 89,68 L 96,55 L 103,56 L 110,68 L 117,77 L 124,87 L 131,80 L 139,76 L 146,68 L 153,65 L 160,65 L 167,65 L 174,71 L 181,72 L 189,83 L 196,94 L 203,104 L 210,103 L 217,104 L 224,105 L 231,108 L 239,110 L 246,108 L 253,109 L 260,115 L 267,118 L 274,118 L 281,112 L 289,126 L 296,137 L 303,162 L 310,163 L 317,180 L 324,169 L 331,174 L 339,187 L 346,196 L 353,205 L 360,188 L 367,178 L 374,169 L 381,164 L 389,182 L 396,180 L 403,183 L 410,166 L 417,165 L 424,154 L 431,143 L 439,127 L 446,128 L 453,139 L 460,146 L 467,156 L 474,165 L 481,166 L 489,163 L 496,156 L 503,165 L 510,173 L 517,179 L 524,184 L 531,188 L 539,204 L 546,227 L 553,245 L 560,251 L 567,241 L 574,232 L 581,227 L 589,228 L 596,234 L 603,240 L 610,245 L 617,245 L 624,247 L 631,249 L 639,246 L 646,239 L 653,236 L 660,237 L 660,310 L 60,310 Z"
+              fill="url(#areaGrad)"/>
+
+        <!-- Data line -->
+        <path d="M 60,132 L 67,127 L 74,114 L 81,91 L 89,68 L 96,55 L 103,56 L 110,68 L 117,77 L 124,87 L 131,80 L 139,76 L 146,68 L 153,65 L 160,65 L 167,65 L 174,71 L 181,72 L 189,83 L 196,94 L 203,104 L 210,103 L 217,104 L 224,105 L 231,108 L 239,110 L 246,108 L 253,109 L 260,115 L 267,118 L 274,118 L 281,112 L 289,126 L 296,137 L 303,162 L 310,163 L 317,180 L 324,169 L 331,174 L 339,187 L 346,196 L 353,205 L 360,188 L 367,178 L 374,169 L 381,164 L 389,182 L 396,180 L 403,183 L 410,166 L 417,165 L 424,154 L 431,143 L 439,127 L 446,128 L 453,139 L 460,146 L 467,156 L 474,165 L 481,166 L 489,163 L 496,156 L 503,165 L 510,173 L 517,179 L 524,184 L 531,188 L 539,204 L 546,227 L 553,245 L 560,251 L 567,241 L 574,232 L 581,227 L 589,228 L 596,234 L 603,240 L 610,245 L 617,245 L 624,247 L 631,249 L 639,246 L 646,239 L 653,236 L 660,237"
+              fill="none" stroke="#c2704e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+
+        <!-- Annotation: Peak -->
+        <circle cx="96" cy="55" r="3.5" fill="#c2704e"/>
+        <line x1="96" y1="51" x2="96" y2="42" stroke="#4a4a4a" stroke-width="0.75"/>
+        <text x="104" y="40" fill="#8a827a" font-family="-apple-system, sans-serif" font-size="10" font-weight="400">Peak, 1945</text>
+
+        <!-- Annotation: The Hinge -->
+        <circle cx="296" cy="137" r="3.5" fill="#c2704e"/>
+        <line x1="296" y1="141" x2="296" y2="158" stroke="#4a4a4a" stroke-width="0.75"/>
+        <text x="304" y="170" fill="#8a827a" font-family="-apple-system, sans-serif" font-size="10" font-weight="400">The Hinge, 1973</text>
+
+        <!-- Annotation: The Floor -->
+        <circle cx="639" cy="246" r="3.5" fill="#c2704e"/>
+        <line x1="639" y1="250" x2="639" y2="268" stroke="#4a4a4a" stroke-width="0.75"/>
+        <text x="590" y="280" fill="#8a827a" font-family="-apple-system, sans-serif" font-size="10" font-weight="400">The Floor, 2021</text>
+      </svg>
+      <p class="chart-source">Composite of 22 indicators across ownership, agency, and community resilience. Source: The Belonging Index.</p>
+    </div>
+
+    <p>These were decisions, not laws of nature.</p>
+    <p class="kicker">Which means they are reversible.</p>
+  </div>
+</section>
+
+
+<!-- 12. THE REVEAL -->
+<section>
+  <div class="content">
+    <h1>Universal Basic Ownership.</h1>
+    <p class="contrast">Not a check. A stake.</p>
+    <p>UBI asks: how do we give people income from the system?</p>
+    <p>UBO asks: how do we give people control over the surplus generated by the value they create?</p>
+  </div>
+</section>
+
+
+<!-- 13. THREE REPAIRS -->
+<section>
+  <div class="content">
+    <h1>Three collapses.<br>Three repairs. One frame.</h1>
+    <div class="repairs">
+      <div class="repair">
+        <h2>The place you belonged to.</h2>
+        <p>Rebuild the mutualist sector. Co-op tax parity, procurement preferences, mutualist policy levers. Restore the quarter of the economy that used to be owned by the people who used it.</p>
+      </div>
+      <div class="repair">
+        <h2>The thing you worked for.</h2>
+        <p>Community land trusts. Worker ownership. Genuine asset floors. Not market exposure — governance.</p>
+      </div>
+      <div class="repair">
+        <h2>The value you created.</h2>
+        <p>Portability mandates. Sovereign wealth structures. Compute commons. You generated this value. You should be able to take it with you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 14. THE PROOF -->
+<section>
+  <div class="content">
+    <h1>It works.<br>And it costs nothing.</h1>
+    <p class="proof"><strong>Alaska Permanent Fund</strong> — oil royalties that already existed. No new taxes. No redistribution. Just: who does this surplus belong to?</p>
+    <p class="proof"><strong>Phone number portability</strong> — a regulatory mandate. Zero public cost. You created this asset, you own it, you take it with you.</p>
+    <p class="proof"><strong>Vanguard</strong> — Bogle mutualized the fund structure. Costs collapsed. Returns flowed to owners. No government. No subsidy.</p>
+    <p>Capitalism works fine around all three. What changed: the surplus generated by people flows back to people.</p>
+    <p class="kicker">This is not anti-capitalism. This is capitalism with the correct ownership structure underneath it.</p>
+  </div>
+</section>
+
+
+<!-- 15. THE WINDOW -->
+<section>
+  <div class="content">
+    <h1>The window is years,<br>not decades.</h1>
+    <p>AI doesn't wait for policy to catch up. Neither should we.</p>
+    <p>One example everyone in this room understands: you should be able to take your AI history — your preferences, your decisions, your intellectual fingerprints — and move it. The way you take your phone number when you switch carriers.</p>
+    <p>This is a property right. It costs taxpayers nothing. And right now, you don't have it.</p>
+  </div>
+</section>
+
+
+<!-- 16. THE CLOSE -->
+<section>
+  <div class="content">
+    <h1>The architecture exists.<br>The proof points work.</h1>
+    <p>A voter coalition is already forming — pro-market and anti-extraction, libertarian in means, communitarian in purpose, with no party home yet.</p>
+    <p>The only question is whether the people positioned to name this moment do so before someone else names it differently.</p>
+    <p class="final">That's why we're here.</p>
+  </div>
+</section>
+
+
+<script>
+(function () {
+  var slides = document.querySelectorAll('section');
+  var counter = document.getElementById('counter');
+  var total = slides.length;
+  var current = 0;
+
+  var navLeft = document.getElementById('nav-left');
+  var navRight = document.getElementById('nav-right');
+
+  function updateNav() {
+    navLeft.style.visibility = current > 0 ? 'visible' : 'hidden';
+    navRight.style.visibility = current < total - 1 ? 'visible' : 'hidden';
+  }
+
+  function show(n) {
+    if (n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    counter.textContent = (current + 1) + ' / ' + total;
+    updateNav();
+  }
+
+  show(0);
+
+  navLeft.addEventListener('click', function (e) { e.stopPropagation(); show(current - 1); });
+  navRight.addEventListener('click', function (e) { e.stopPropagation(); show(current + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault(); show(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); show(current - 1);
+    } else if (e.key === 'Escape' || e.key === 'Home') {
+      e.preventDefault(); show(0);
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a')) return;
+    if (e.clientX < window.innerWidth / 2) show(current - 1);
+    else show(current + 1);
+  });
+
+  var tx = 0, ty = 0;
+  document.addEventListener('touchstart', function (e) {
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      if (dx < 0) show(current + 1); else show(current - 1);
+    }
+  }, { passive: true });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casino Era Monitor — American Dreaming</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1a1a1a;
+    background: #fff;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .widget {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+
+  /* Header */
+  .header { margin-bottom: 24px; }
+  .header.embed-hidden { display: none; }
+  .brand {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 4px;
+  }
+  .title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1.2;
+  }
+  .tagline {
+    font-size: 14px;
+    color: #888;
+    font-style: italic;
+    margin-top: 2px;
+  }
+
+  /* Casino Era Index */
+  .index-section {
+    background: linear-gradient(135deg, #1e293b, #334155);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .index-score-area {
+    flex-shrink: 0;
+    text-align: center;
+    min-width: 80px;
+  }
+  .index-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+  .index-score {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .index-trend {
+    font-size: 12px;
+    margin-top: 4px;
+    color: #94a3b8;
+  }
+  .index-trend .trend-arrow { font-size: 14px; }
+  .trend-up { color: #f59e0b; }
+  .trend-down { color: #3b82f6; }
+  .trend-stable { color: #94a3b8; }
+  .index-sparkline-area {
+    flex: 1;
+    min-width: 0;
+  }
+  .sparkline-canvas {
+    width: 100%;
+    height: 50px;
+    display: block;
+  }
+  .sparkline-dates {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  /* Cockpit Gauges — Four strategic questions */
+  .cockpit-section {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  @media (min-width: 520px) {
+    .cockpit-section { grid-template-columns: repeat(4, 1fr); }
+  }
+  .gauge {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 10px;
+    text-align: center;
+    background: #f8fafc;
+  }
+  .gauge-question {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 6px;
+    line-height: 1.2;
+    min-height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gauge-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+  }
+  .gauge-detail {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  /* Scenario Balance */
+  .scenario-section {
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .scenario-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 8px;
+  }
+  .scenario-bar {
+    display: flex;
+    height: 32px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .scenario-deal {
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    transition: width 0.6s ease;
+  }
+  .scenario-break {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    transition: width 0.6s ease;
+  }
+  .scenario-names {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #888;
+  }
+  .scenario-interpretation {
+    font-size: 14px;
+    color: #444;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  /* Theater Tiles */
+  .theaters-section { margin-bottom: 20px; }
+  .theaters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+  }
+  .theater-tile {
+    border: 1px solid #e8e8e8;
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .theater-tile.live { background: #fff; }
+  .theater-tile.coming-soon {
+    background: #f9fafb;
+    border-color: #f3f4f6;
+  }
+  .theater-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 2px;
+    line-height: 1.2;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  .theater-subtitle {
+    font-size: 10px;
+    color: #9ca3af;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .theater-trend {
+    font-size: 16px;
+    line-height: 1;
+  }
+  .theater-key-signal {
+    font-size: 9px;
+    color: #6b7280;
+    margin-top: 4px;
+    line-height: 1.2;
+  }
+  .theater-coming-soon-label {
+    font-size: 10px;
+    color: #9ca3af;
+    font-style: italic;
+  }
+  .theater-sparkline {
+    margin-top: 4px;
+    display: flex;
+    justify-content: center;
+  }
+  .theater-sparkline svg { display: block; }
+
+  /* Eyes On */
+  .eyes-on {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+  }
+  .eyes-on-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #92400e;
+    margin-bottom: 6px;
+  }
+  .eyes-on-item {
+    font-size: 14px;
+    color: #78350f;
+    margin-bottom: 4px;
+  }
+  .eyes-on-item:last-child { margin-bottom: 0; }
+
+  /* Template Detector (condensed) */
+  .template-section {
+    margin-bottom: 20px;
+  }
+  .template-cards {
+    display: grid;
+    gap: 8px;
+  }
+  .template-card {
+    border: 1px solid #e8e8e8;
+    border-radius: 6px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .template-card.status-assembling {
+    border-left: 3px solid #f59e0b;
+  }
+  .template-card.status-watch {
+    border-left: 3px solid #94a3b8;
+  }
+  .template-card.status-clear {
+    border-left: 3px solid #22c55e;
+  }
+  .template-country-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1a1a;
+    min-width: 80px;
+  }
+  .template-score-bar {
+    flex: 1;
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 3px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+  .template-score-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+  .template-score-fill.high { background: linear-gradient(90deg, #f59e0b, #dc2626); }
+  .template-score-fill.mid { background: linear-gradient(90deg, #94a3b8, #f59e0b); }
+  .template-score-fill.low { background: #94a3b8; }
+  .template-score-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+    min-width: 28px;
+    text-align: right;
+  }
+  .template-status-badge {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .template-badge-assembling { background: #fef3c7; color: #92400e; }
+  .template-badge-watch { background: #f3f4f6; color: #6b7280; }
+  .template-badge-clear { background: #dcfce7; color: #166534; }
+
+  /* Section headers */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 10px;
+    margin-top: 4px;
+  }
+
+  /* Theater grouping label */
+  .theater-group-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #9ca3af;
+    margin-bottom: 6px;
+    margin-top: 12px;
+    padding-left: 2px;
+  }
+  .theater-group-label:first-of-type { margin-top: 0; }
+
+  /* Category cards */
+  .card {
+    border: 1px solid #e8e8e8;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .card-arrow {
+    font-size: 20px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .arrow-up { color: #16a34a; }
+  .arrow-down { color: #dc2626; }
+  .arrow-stable { color: #9ca3af; }
+  .arrow-unknown { color: #d1d5db; }
+
+  .card-content { flex: 1; min-width: 0; }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .card-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+  .card-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+  .badge-strong { background: #dcfce7; color: #166534; }
+  .badge-moderate { background: #fef3c7; color: #92400e; }
+  .badge-weak { background: #fee2e2; color: #991b1b; }
+  .badge-elevated { background: #fef3c7; color: #92400e; }
+  .badge-high { background: #fed7aa; color: #9a3412; }
+  .badge-critical { background: #fee2e2; color: #991b1b; }
+  .badge-low { background: #dcfce7; color: #166534; }
+  .badge-insufficient { background: #f3f4f6; color: #6b7280; }
+
+  .card-liner {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.4;
+  }
+
+  /* Assessment */
+  .assessment {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+  }
+  .assessment-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 6px;
+  }
+  .assessment-text {
+    font-size: 14px;
+    color: #334155;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  /* Arrow Legend */
+  .legend {
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: #f9fafb;
+    border-radius: 4px;
+    font-size: 11px;
+    color: #6b7280;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item { white-space: nowrap; }
+
+  /* Footer */
+  .footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #e8e8e8;
+    font-size: 11px;
+    color: #999;
+  }
+  .footer.embed-hidden { display: none; }
+  .footer a { color: #888; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+  .footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .timestamp {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 4px;
+  }
+
+  /* Loading / Error states */
+  .loading {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+    font-size: 14px;
+  }
+  .error-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #dc2626;
+    font-size: 14px;
+  }
+
+  /* About expandable */
+  .about-toggle {
+    font-size: 12px;
+    color: #888;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-top: 8px;
+    display: inline-block;
+  }
+  .about-content {
+    display: none;
+    margin-top: 8px;
+    padding: 10px;
+    background: #f9fafb;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #666;
+    line-height: 1.5;
+  }
+  .about-content.visible { display: block; }
+</style>
+</head>
+<body>
+<div class="widget" id="widget">
+  <div class="loading" id="loading">Loading Casino Era Monitor...</div>
+</div>
+
+<script>
+(function() {
+  var STATUS_ENDPOINT = 'data/casino-era-status.json';
+  var INDEX_ENDPOINT = 'data/casino-era-index.json';
+  var REFRESH_MS = 30 * 60 * 1000;
+  var params = new URLSearchParams(window.location.search);
+  var isEmbed = params.get('embed') === 'true';
+
+  function arrowClass(trend) {
+    if (trend === 'rising') return 'arrow-up';
+    if (trend === 'falling') return 'arrow-down';
+    if (trend === 'stable') return 'arrow-stable';
+    return 'arrow-unknown';
+  }
+
+  function badgeClass(value) {
+    var map = {
+      strong: 'badge-strong', moderate: 'badge-moderate', weak: 'badge-weak',
+      low: 'badge-low', elevated: 'badge-elevated', high: 'badge-high',
+      critical: 'badge-critical', insufficient_data: 'badge-insufficient'
+    };
+    return map[value] || 'badge-insufficient';
+  }
+
+  function trendColor(trend) {
+    if (trend === 'rising') return 'trend-up';
+    if (trend === 'falling') return 'trend-down';
+    return 'trend-stable';
+  }
+
+  function renderSparkline(canvasId, sparkline) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas || !sparkline || sparkline.length < 2) return;
+    var ctx = canvas.getContext('2d');
+    var w = canvas.width = canvas.offsetWidth * 2;
+    var h = canvas.height = canvas.offsetHeight * 2;
+    ctx.scale(2, 2);
+    var dw = canvas.offsetWidth;
+    var dh = canvas.offsetHeight;
+
+    var scores = sparkline.map(function(p) { return p.score; });
+    var minS = Math.min.apply(null, scores);
+    var maxS = Math.max.apply(null, scores);
+    var range = maxS - minS || 1;
+    var pad = 4;
+
+    ctx.beginPath();
+    for (var i = 0; i < scores.length; i++) {
+      var x = (i / (scores.length - 1)) * dw;
+      var y = pad + ((maxS - scores[i]) / range) * (dh - 2 * pad);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    var linePath = new Path2D();
+    for (var i = 0; i < scores.length; i++) {
+      var x = (i / (scores.length - 1)) * dw;
+      var y = pad + ((maxS - scores[i]) / range) * (dh - 2 * pad);
+      if (i === 0) linePath.moveTo(x, y);
+      else linePath.lineTo(x, y);
+    }
+
+    ctx.lineTo(dw, dh);
+    ctx.lineTo(0, dh);
+    ctx.closePath();
+    var grad = ctx.createLinearGradient(0, 0, 0, dh);
+    grad.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
+    grad.addColorStop(1, 'rgba(59, 130, 246, 0.02)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 1.5;
+    ctx.stroke(linePath);
+
+    if (scores.length > 0) {
+      var lastX = dw;
+      var lastY = pad + ((maxS - scores[scores.length - 1]) / range) * (dh - 2 * pad);
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#3b82f6';
+      ctx.fill();
+    }
+  }
+
+  function makeSVGSparkline(points, events, color, width, height) {
+    if (!points || points.length < 2) return '';
+    var scores = points.map(function(p) { return p.score; });
+    var minS = Math.min.apply(null, scores);
+    var maxS = Math.max.apply(null, scores);
+    var range = maxS - minS || 1;
+    var pad = 2;
+    var pathParts = [];
+    var coords = [];
+    for (var i = 0; i < scores.length; i++) {
+      var x = (i / (scores.length - 1)) * width;
+      var y = pad + ((maxS - scores[i]) / range) * (height - 2 * pad);
+      coords.push({x: x, y: y});
+      pathParts.push((i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1));
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height + '" style="overflow:visible">';
+    svg += '<path d="' + pathParts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    if (events && events.length > 0) {
+      var dateIdx = {};
+      for (var j = 0; j < points.length; j++) dateIdx[points[j].date] = j;
+      for (var k = 0; k < events.length; k++) {
+        var idx = dateIdx[events[k].date];
+        if (idx !== undefined && coords[idx]) {
+          svg += '<circle cx="' + coords[idx].x.toFixed(1) + '" cy="' + coords[idx].y.toFixed(1) + '" r="2.5" fill="#f59e0b" stroke="#fff" stroke-width="0.5"/>';
+        }
+      }
+    }
+    if (coords.length > 0) {
+      var last = coords[coords.length - 1];
+      svg += '<circle cx="' + last.x.toFixed(1) + '" cy="' + last.y.toFixed(1) + '" r="2" fill="' + color + '"/>';
+    }
+    svg += '</svg>';
+    return svg;
+  }
+
+  function computeGauges(statusData) {
+    var cats = statusData.categories || [];
+    var theaters = statusData.theaters || [];
+    var ci = statusData.composite_index || {};
+
+    var liveTheaters = theaters.filter(function(t) { return t.status === 'live'; });
+    var risingTheaters = liveTheaters.filter(function(t) { return t.trend === 'rising'; }).length;
+    var fallingTheaters = liveTheaters.filter(function(t) { return t.trend === 'falling'; }).length;
+    var constraintLabel = risingTheaters > fallingTheaters ? 'Fewer' :
+                          fallingTheaters > risingTheaters ? 'More' : 'Holding';
+    var constraintDetail = risingTheaters + '/' + liveTheaters.length + ' theaters rising';
+
+    var risingCats = cats.filter(function(c) { return c.trend === 'rising'; });
+    var flareTh = '';
+    if (risingCats.length > 0) {
+      var theaterRising = {};
+      risingCats.forEach(function(c) {
+        var t = c.theater || 'unknown';
+        theaterRising[t] = (theaterRising[t] || 0) + 1;
+      });
+      var topTheater = Object.keys(theaterRising).sort(function(a,b) {
+        return theaterRising[b] - theaterRising[a];
+      })[0];
+      var tDisp = {
+        indo_pacific: 'Indo-Pac', europe: 'Europe', global_fragmentation: 'Global',
+        middle_east: 'Mid East', fortress_na: 'Fortress NA'
+      };
+      flareTh = tDisp[topTheater] || topTheater;
+    }
+    var flareLabel = flareTh || 'None';
+    var flareDetail = risingCats.length + ' rising signal' + (risingCats.length !== 1 ? 's' : '');
+
+    var ssc = cats.find(function(c) { return c.id === 'strategic_supply_chain'; });
+    var leverageLabel = 'N/A';
+    var leverageDetail = 'Awaiting data';
+    if (ssc && ssc.trend !== 'insufficient_data') {
+      leverageLabel = ssc.trend === 'rising' ? 'Gaining' :
+                      ssc.trend === 'falling' ? 'Losing' : 'Holding';
+      leverageDetail = ssc.strength || 'moderate';
+    }
+
+    var scenarioLabel = 'N/A';
+    var scenarioDetail = '';
+    if (ci.score != null) {
+      scenarioLabel = ci.score < 45 ? '1989' : ci.score > 55 ? '1938' : 'Toss-Up';
+      scenarioDetail = ci.score + '/100';
+    }
+
+    return [
+      { question: 'Constraints?', value: constraintLabel, detail: constraintDetail },
+      { question: 'Flare Risk?', value: flareLabel, detail: flareDetail },
+      { question: 'US-China Leverage?', value: leverageLabel, detail: leverageDetail },
+      { question: '1989 or 1938?', value: scenarioLabel, detail: scenarioDetail },
+    ];
+  }
+
+  function groupCategoriesByTheater(categories) {
+    var groups = {};
+    var order = [];
+    var theaterOrder = ['indo_pacific', 'europe', 'global_fragmentation', 'middle_east', 'fortress_na'];
+    theaterOrder.forEach(function(t) { groups[t] = []; order.push(t); });
+
+    categories.forEach(function(c) {
+      var t = c.theater || '_other';
+      if (!groups[t]) {
+        groups[t] = [];
+        order.push(t);
+      }
+      groups[t].push(c);
+    });
+    return { groups: groups, order: order };
+  }
+
+  var theaterLabels = {
+    indo_pacific: 'Indo-Pacific',
+    europe: 'Europe',
+    global_fragmentation: 'Global Fragmentation',
+    middle_east: 'Middle East',
+    fortress_na: 'Fortress North America',
+    _other: 'Other'
+  };
+
+  function renderWidget(statusData, indexData) {
+    var w = document.getElementById('widget');
+    var sb = statusData.scenario_balance;
+    var embedClass = isEmbed ? ' embed-hidden' : '';
+    var ci = indexData || statusData.composite_index || {};
+
+    var html = '';
+
+    html += '<div style="margin:0 0 14px;padding:9px 12px;background:#fef3c7;color:#78350f;border-radius:6px;font-size:13px;line-height:1.4;"><strong>Historical snapshot.</strong> This monitor stopped updating on December 22, 2026.</div>';
+
+    html += '<div class="header' + embedClass + '">';
+    html += '<div class="brand">American Dreaming</div>';
+    html += '<div class="title">Casino Era Monitor</div>';
+    html += '<div class="tagline">1989 or 1938? The world is placing bets.</div>';
+    html += '</div>';
+
+    if (ci.current_score != null) {
+      html += '<div class="index-section">';
+      html += '<div class="index-score-area">';
+      html += '<div class="index-label">Casino Era Index</div>';
+      html += '<div class="index-score">' + ci.current_score + '</div>';
+      html += '<div class="index-trend ' + trendColor(ci.trend) + '">';
+      var trendLabel = ci.trend === 'rising' ? 'Rising' : ci.trend === 'falling' ? 'Falling' : 'Stable';
+      html += '<span class="trend-arrow">' + (ci.trend === 'rising' ? '&#x2191;' : ci.trend === 'falling' ? '&#x2193;' : '&#x2192;') + '</span> ' + trendLabel;
+      if (ci.delta_7d != null) {
+        html += ' <span style="font-size:10px;color:#64748b">(' + (ci.delta_7d > 0 ? '+' : '') + ci.delta_7d + ' 7d)</span>';
+      }
+      html += '</div></div>';
+      html += '<div class="index-sparkline-area">';
+      html += '<canvas class="sparkline-canvas" id="sparkline-canvas"></canvas>';
+      if (ci.sparkline && ci.sparkline.length >= 2) {
+        var first = ci.sparkline[0].t.substring(0, 10);
+        var last = ci.sparkline[ci.sparkline.length - 1].t.substring(0, 10);
+        html += '<div class="sparkline-dates"><span>' + first + '</span><span>' + last + '</span></div>';
+      }
+      html += '</div></div>';
+    }
+
+    var gauges = computeGauges(statusData);
+    html += '<div class="cockpit-section">';
+    gauges.forEach(function(g) {
+      html += '<div class="gauge">';
+      html += '<div class="gauge-question">' + escHtml(g.question) + '</div>';
+      html += '<div class="gauge-value">' + escHtml(g.value) + '</div>';
+      html += '<div class="gauge-detail">' + escHtml(g.detail) + '</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+
+    html += '<div class="scenario-section">';
+    html += '<div class="scenario-label">Scenario Balance</div>';
+    if (sb.p_deal != null) {
+      html += '<div class="scenario-bar">';
+      html += '<div class="scenario-deal" style="width:' + sb.p_deal + '%">' + sb.p_deal + '%</div>';
+      html += '<div class="scenario-break" style="width:' + sb.p_break + '%">' + sb.p_break + '%</div>';
+      html += '</div>';
+      html += '<div class="scenario-names"><span>The Deal (1989)</span><span>The Break (1938)</span></div>';
+    }
+    html += '<div class="scenario-interpretation">' + escHtml(sb.interpretation) + '</div>';
+    html += '</div>';
+
+    var theaters = statusData.theaters;
+    var hist = statusData.history || {};
+    var theaterSparklines = hist.theaters || {};
+    var histEvents = hist.events || [];
+    if (theaters && theaters.length > 0) {
+      html += '<div class="theaters-section">';
+      html += '<div class="section-label">Theaters of Competition</div>';
+      html += '<div class="theaters-grid">';
+      theaters.forEach(function(t) {
+        if (t.status === 'coming_soon') {
+          html += '<div class="theater-tile coming-soon">';
+          html += '<div class="theater-name">' + escHtml(t.name) + '</div>';
+          html += '<div class="theater-coming-soon-label">Coming Soon</div>';
+          html += '</div>';
+        } else {
+          html += '<div class="theater-tile live">';
+          html += '<div class="theater-name">' + escHtml(t.name) + '</div>';
+          html += '<div class="theater-subtitle">' + escHtml(t.subtitle || '') + '</div>';
+          var tArrow = t.trend_arrow || '?';
+          var tClass = arrowClass(t.trend);
+          html += '<div class="theater-trend ' + tClass + '">' + escHtml(tArrow) + '</div>';
+          var tSpark = theaterSparklines[t.id] || [];
+          if (tSpark.length >= 2) {
+            var sparkColor = t.trend === 'rising' ? '#f59e0b' : t.trend === 'falling' ? '#3b82f6' : '#94a3b8';
+            html += '<div class="theater-sparkline">' + makeSVGSparkline(tSpark, histEvents, sparkColor, 60, 16) + '</div>';
+          }
+          if (t.key_signal) {
+            html += '<div class="theater-key-signal">' + escHtml(t.key_signal) + '</div>';
+          }
+          html += '</div>';
+        }
+      });
+      html += '</div></div>';
+    }
+
+    if (statusData.eyes_on && statusData.eyes_on.length > 0) {
+      html += '<div class="eyes-on">';
+      html += '<div class="eyes-on-label">Eyes On</div>';
+      statusData.eyes_on.forEach(function(item) {
+        html += '<div class="eyes-on-item">' + escHtml(item.name) + ' \u2014 ' + escHtml(item.summary) + '</div>';
+      });
+      html += '</div>';
+    }
+
+    var td = statusData.template_detector;
+    if (td && td.countries && td.countries.length > 0) {
+      html += '<div class="template-section">';
+      html += '<div class="section-label">Template Detector \u2014 Countries to Watch</div>';
+      html += '<div class="template-cards">';
+      td.countries.forEach(function(c) {
+        var statusCls = 'status-' + (c.status || 'watch');
+        var fillCls = c.total_score >= 60 ? 'high' : c.total_score >= 30 ? 'mid' : 'low';
+        var badgeCls = c.status === 'assembling' ? 'template-badge-assembling' :
+                       c.status === 'watch' ? 'template-badge-watch' : 'template-badge-clear';
+        var statusLabel = c.status === 'assembling' ? '\u26a0\ufe0f Assembling' :
+                          c.status === 'watch' ? 'Watch' : 'Clear';
+        html += '<div class="template-card ' + statusCls + '">';
+        html += '<div class="template-country-name">' + escHtml(c.name) + '</div>';
+        html += '<div class="template-score-bar"><div class="template-score-fill ' + fillCls + '" style="width:' + (c.total_score || 0) + '%"></div></div>';
+        html += '<div class="template-score-num">' + (c.total_score != null ? c.total_score : '?') + '</div>';
+        html += '<span class="template-status-badge ' + badgeCls + '">' + statusLabel + '</span>';
+        html += '</div>';
+      });
+      html += '</div></div>';
+    }
+
+    var categories = statusData.categories || [];
+    html += '<div class="section-label">Signal Categories by Theater</div>';
+    var grouped = groupCategoriesByTheater(categories);
+    grouped.order.forEach(function(theaterId) {
+      var cards = grouped.groups[theaterId];
+      if (!cards || cards.length === 0) return;
+      html += '<div class="theater-group-label">' + escHtml(theaterLabels[theaterId] || theaterId) + '</div>';
+      cards.forEach(function(c) {
+        html += '<div class="card">';
+        html += '<div class="card-arrow ' + arrowClass(c.trend) + '">' + escHtml(c.trend_arrow) + '</div>';
+        html += '<div class="card-content">';
+        html += '<div class="card-header">';
+        html += '<span class="card-name">' + escHtml(c.name) + '</span>';
+        html += '<span class="card-badge ' + badgeClass(c.strength) + '">' + escHtml(c.strength) + '</span>';
+        html += '</div>';
+        html += '<div class="card-liner">' + escHtml(c.one_liner) + '</div>';
+        html += '</div></div>';
+      });
+    });
+
+    html += '<div class="assessment">';
+    html += '<div class="assessment-label">What This Means</div>';
+    html += '<div class="assessment-text">' + escHtml(statusData.what_this_means) + '</div>';
+    html += '</div>';
+
+    html += '<div class="legend">';
+    html += '<div class="legend-item"><span class="arrow-up">\u2191</span> = staying power increasing (actor strengthening)</div>';
+    html += '<div class="legend-item"><span class="arrow-down">\u2193</span> = staying power decreasing (actor weakening)</div>';
+    html += '<div class="legend-item"><span class="arrow-stable">\u2192</span> = stable (no significant change)</div>';
+    html += '</div>';
+
+    html += '<span class="about-toggle" onclick="toggleAbout()">What is this?</span>';
+    html += '<div class="about-content" id="about">';
+    html += 'The Casino Era Monitor tracked geopolitical signals across five theaters of competition to assess whether the current era of great-power rivalry is heading toward negotiated resolution (1989) or escalating breakdown (1938). ';
+    html += 'The Casino Era Index (0-100) aggregates all signals into a single composite score. The four gauges at top answer the strategic questions: Are constraints being removed? Where might conflict flare? Is the US gaining or losing leverage with China? And are we heading toward 1989 or 1938? ';
+    html += 'Data was last updated on December 22, 2026. This is an analytical tool, not financial advice.';
+    html += '</div>';
+
+
+    html += '<div class="footer' + embedClass + '">';
+    html += '<div class="timestamp">' + escHtml(statusData.last_updated_note) + '</div>';
+    html += '<div class="footer-row">';
+    html += '<span>Snapshot of December 22, 2026</span>';
+    html += '<a href="#">American Dreaming</a>';
+    html += '</div></div>';
+
+    w.innerHTML = html;
+
+    if (ci.sparkline && ci.sparkline.length >= 2) {
+      setTimeout(function() { renderSparkline('sparkline-canvas', ci.sparkline); }, 50);
+    }
+  }
+
+  function escHtml(str) {
+    if (!str) return '';
+    var d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  window.toggleAbout = function() {
+    var el = document.getElementById('about');
+    if (el) el.classList.toggle('visible');
+  };
+
+  function showError(msg) {
+    document.getElementById('widget').innerHTML =
+      '<div class="error-state">' + escHtml(msg) + '</div>';
+  }
+
+  async function loadData() {
+    try {
+      var results = await Promise.all([
+        fetch(STATUS_ENDPOINT).then(function(r) { return r.ok ? r.json() : null; }),
+        fetch(INDEX_ENDPOINT).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+      ]);
+      var statusData = results[0];
+      var indexData = results[1];
+      if (!statusData || statusData.status === 'error') {
+        showError((statusData && statusData.detail) || 'Data temporarily unavailable');
+        return;
+      }
+      renderWidget(statusData, indexData);
+    } catch (e) {
+      showError('Unable to load data. Retrying...');
+      setTimeout(loadData, 60000);
+    }
+  }
+
+  loadData();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Belonging Index — American Dreaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Open Sans', sans-serif;
+    color: #2D2D2D;
+    background: #fff;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .widget {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  /* Header */
+  .header { margin-bottom: 28px; }
+  .header.embed-hidden { display: none; }
+  .brand {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #5B8FA3;
+    margin-bottom: 6px;
+  }
+  .title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #2D2D2D;
+    line-height: 1.2;
+  }
+  .tagline {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 14px;
+    color: #999999;
+    margin-top: 4px;
+  }
+
+  /* Hero section */
+  .hero {
+    background: #FFFFFF;
+    border-bottom: 1px solid #EEEEEE;
+    padding: 0 0 24px 0;
+    margin-bottom: 24px;
+  }
+  .hero-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #999999;
+    margin-bottom: 8px;
+  }
+  .hero-score {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    color: #2D2D2D;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .hero-score .direction {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #5B8FA3;
+    margin-left: 6px;
+  }
+  .hero-subtext {
+    font-size: 14px;
+    color: #999999;
+    margin-bottom: 20px;
+  }
+  .hero-chart {
+    width: 100%;
+    height: 140px;
+  }
+  .hero-chart svg { width: 100%; height: 100%; }
+  .hero-legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 6px;
+    font-size: 10px;
+    color: #999999;
+  }
+  .hero-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .legend-line {
+    width: 18px;
+    height: 0;
+    border-top: 2px solid;
+  }
+  .legend-line-dashed {
+    width: 18px;
+    height: 0;
+    border-top: 2px dashed;
+  }
+  .legend-line-dotted {
+    width: 18px;
+    height: 0;
+    border-top: 2px dotted;
+  }
+
+  /* Time range selector */
+  .range-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .range-btn {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border: 1px solid #EEEEEE;
+    border-radius: 16px;
+    background: transparent;
+    color: #999999;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .range-btn:hover { border-color: #CCCCCC; color: #2D2D2D; }
+  .range-btn.active {
+    background: #5B8FA3;
+    border-color: #5B8FA3;
+    color: #fff;
+  }
+
+  /* Dimension toggle bar */
+  .toggle-bar {
+    display: flex;
+    gap: 0;
+    margin-bottom: 0;
+    border-bottom: 1px solid #EEEEEE;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .toggle-group-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 6px;
+    writing-mode: vertical-lr;
+    transform: rotate(180deg);
+  }
+  .toggle-divider {
+    display: inline-block;
+    width: 1px;
+    height: 28px;
+    background: #DDD;
+    margin: 0 2px;
+  }
+  .toggle-btn {
+    flex: 1;
+    padding: 12px 4px 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    text-align: center;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: #999999;
+    letter-spacing: 0.3px;
+    transition: all 0.2s ease;
+    position: relative;
+    border-bottom: 3px solid transparent;
+  }
+  .toggle-btn:hover { color: #2D2D2D; }
+  .toggle-btn.active {
+    color: var(--dim-color);
+    border-bottom-color: var(--dim-color);
+  }
+  .toggle-btn .btn-score {
+    display: block;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-top: 2px;
+  }
+  .toggle-btn .btn-label {
+    display: block;
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    line-height: 1.3;
+  }
+
+  /* Dimension chart area */
+  .dim-chart-section {
+    background: #FFFFFF;
+    border: 1px solid #EEEEEE;
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    padding: 24px;
+    margin-bottom: 0;
+  }
+  .dim-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .dim-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .dim-value {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+  }
+  .dim-question {
+    font-size: 13px;
+    color: #999999;
+    font-style: italic;
+    margin-bottom: 2px;
+  }
+  .dim-caveat {
+    font-size: 11px;
+    color: #999999;
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+  .dim-chart {
+    width: 100%;
+    height: 360px;
+    position: relative;
+  }
+  .dim-chart svg { width: 100%; height: 100%; }
+
+  /* Confidence badge */
+  .confidence-badge {
+    display: inline-block;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .confidence-low {
+    background: #FFF3E0;
+    color: #E65100;
+  }
+  .confidence-ok {
+    background: #E8F5E9;
+    color: #2E7D32;
+  }
+
+  /* Drill-down section */
+  .drilldown-section {
+    border: 1px solid #EEEEEE;
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    background: #F5F5F5;
+  }
+  .drilldown-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #999999;
+    margin-bottom: 12px;
+  }
+  .indicator-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #EEEEEE;
+  }
+  .indicator-row:last-child { border-bottom: none; }
+  .indicator-row.dead-ended { opacity: 0.5; }
+  .indicator-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  .indicator-name {
+    font-size: 13px;
+    color: #2D2D2D;
+    flex: 1;
+    min-width: 0;
+  }
+  .indicator-end-label {
+    font-size: 10px;
+    color: #999999;
+    font-style: italic;
+    margin-left: 4px;
+  }
+  .indicator-spark {
+    width: 100px;
+    height: 24px;
+    margin: 0 12px;
+    flex-shrink: 0;
+  }
+  .indicator-spark svg { width: 100%; height: 100%; }
+  .indicator-score {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: absolute;
+    background: rgba(45, 45, 45, 0.92);
+    color: #fff;
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s;
+    z-index: 10;
+    white-space: nowrap;
+  }
+  .tt-year {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+  .tt-dim { font-weight: 600; }
+  .tt-comp { color: #BBBBBB; font-size: 11px; }
+
+  /* Axis styling */
+  .axis-line {
+    stroke: #EEEEEE;
+    stroke-width: 0.5;
+  }
+  .tick-label {
+    fill: #CCCCCC;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 10px;
+  }
+
+  /* Chart elements */
+  .line-composite {
+    fill: none;
+    stroke: #BBBBBB;
+    stroke-width: 1.5;
+    stroke-dasharray: 5,3;
+    opacity: 0.4;
+  }
+  .line-dimension {
+    fill: none;
+    stroke-width: 2.5;
+  }
+  .area-dimension { opacity: 0.06; }
+  .endpoint-dot { }
+  .hover-line {
+    stroke: #CCCCCC;
+    stroke-width: 0.8;
+    stroke-dasharray: 3,2;
+  }
+  .annotation-text {
+    fill: #999999;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 10px;
+    font-style: italic;
+  }
+
+  /* Assessment */
+  .assessment {
+    background: #FAFAFA;
+    border: 1px solid #EEEEEE;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .assessment-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #999999;
+    margin-bottom: 8px;
+  }
+  .assessment-text {
+    font-size: 14px;
+    color: #666666;
+    line-height: 1.7;
+  }
+
+  /* Dimension cards */
+  .section-header {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    margin-top: 24px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid currentColor;
+  }
+
+  .dim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .dim-card {
+    border: 1px solid #EEEEEE;
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .dim-card:hover {
+    border-color: var(--dim-color);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .card-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .card-score {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .card-question {
+    font-size: 12px;
+    color: #999999;
+    font-style: italic;
+    margin-bottom: 4px;
+  }
+  .card-caveat {
+    font-size: 10px;
+    color: #999999;
+    font-style: italic;
+  }
+  .card-spark {
+    height: 30px;
+    margin-top: 8px;
+  }
+  .card-spark svg { width: 100%; height: 100%; }
+
+  /* Suspended dim notice */
+  .suspended-notice {
+    background: #FFF8E1;
+    border: 1px solid #FFE082;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    font-size: 12px;
+    color: #6D4C00;
+  }
+  .suspended-notice strong {
+    font-weight: 700;
+  }
+
+  .methodology-note {
+    margin-bottom: 24px;
+    font-size: 12px;
+    color: #555;
+  }
+  .methodology-note summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #333;
+    padding: 8px 0;
+  }
+  .methodology-note summary:hover {
+    color: #E57373;
+  }
+  .methodology-body {
+    background: #FAFAFA;
+    border: 1px solid #EEE;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 4px;
+  }
+  .methodology-body p {
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .methodology-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid #EEEEEE;
+    padding-top: 16px;
+    margin-top: 8px;
+  }
+  .footer.embed-hidden { display: none; }
+  .footer-text {
+    font-size: 11px;
+    color: #BBBBBB;
+    text-align: center;
+  }
+  .footer-text a {
+    color: #5B8FA3;
+    text-decoration: none;
+  }
+
+</style>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+<div class="widget" id="widget"></div>
+<script>
+(function() {
+  'use strict';
+
+  var DATA = {"composite":[{"year":1930,"score":14.89,"dims":1},{"year":1931,"score":22.34,"dims":1},{"year":1932,"score":26.6,"dims":1},{"year":1933,"score":11.7,"dims":1},{"year":1934,"score":17.02,"dims":1},{"year":1935,"score":28.72,"dims":1},{"year":1936,"score":32.98,"dims":1},{"year":1937,"score":54.26,"dims":1},{"year":1938,"score":69.15,"dims":1},{"year":1939,"score":76.6,"dims":1},{"year":1940,"score":65.96,"dims":1},{"year":1941,"score":71.28,"dims":1},{"year":1942,"score":73.4,"dims":1},{"year":1943,"score":81.91,"dims":1},{"year":1944,"score":96.81,"dims":1},{"year":1945,"score":100.0,"dims":1},{"year":1946,"score":97.87,"dims":1},{"year":1947,"score":95.74,"dims":1},{"year":1948,"score":85.11,"dims":1},{"year":1949,"score":88.3,"dims":1},{"year":1950,"score":84.04,"dims":1},{"year":1951,"score":93.62,"dims":1},{"year":1952,"score":92.12,"dims":2},{"year":1953,"score":93.39,"dims":2},{"year":1954,"score":96.81,"dims":2},{"year":1955,"score":92.06,"dims":2},{"year":1956,"score":93.36,"dims":2},{"year":1957,"score":90.53,"dims":2},{"year":1958,"score":90.4,"dims":2},{"year":1959,"score":80.76,"dims":3},{"year":1960,"score":78.13,"dims":3},{"year":1961,"score":79.36,"dims":3},{"year":1962,"score":81.58,"dims":3},{"year":1963,"score":76.51,"dims":3},{"year":1964,"score":78.21,"dims":3},{"year":1965,"score":77.91,"dims":3},{"year":1966,"score":74.79,"dims":3},{"year":1967,"score":79.9,"dims":3},{"year":1968,"score":77.09,"dims":3},{"year":1969,"score":68.2,"dims":3},{"year":1970,"score":75.88,"dims":3},{"year":1971,"score":77.75,"dims":3},{"year":1972,"score":74.71,"dims":3},{"year":1973,"score":59.59,"dims":3},{"year":1974,"score":65.63,"dims":3},{"year":1975,"score":45.67,"dims":3},{"year":1976,"score":58.41,"dims":3},{"year":1977,"score":45.44,"dims":3},{"year":1978,"score":58.87,"dims":3},{"year":1979,"score":52.12,"dims":3},{"year":1980,"score":30.78,"dims":3},{"year":1981,"score":48.8,"dims":3},{"year":1982,"score":41.34,"dims":3},{"year":1983,"score":51.07,"dims":3},{"year":1984,"score":59.45,"dims":3},{"year":1985,"score":52.03,"dims":3},{"year":1986,"score":56.88,"dims":3},{"year":1987,"score":39.27,"dims":3},{"year":1988,"score":53.96,"dims":3},{"year":1989,"score":53.0,"dims":3},{"year":1990,"score":59.67,"dims":3},{"year":1991,"score":54.41,"dims":3},{"year":1992,"score":66.13,"dims":3},{"year":1993,"score":72.51,"dims":3},{"year":1994,"score":72.02,"dims":3},{"year":1995,"score":65.34,"dims":3},{"year":1996,"score":60.41,"dims":3},{"year":1997,"score":63.58,"dims":3},{"year":1998,"score":53.75,"dims":3},{"year":1999,"score":50.24,"dims":3},{"year":2000,"score":62.64,"dims":3},{"year":2001,"score":56.98,"dims":3},{"year":2002,"score":57.67,"dims":3},{"year":2003,"score":52.84,"dims":3},{"year":2004,"score":48.08,"dims":3},{"year":2005,"score":50.67,"dims":3},{"year":2006,"score":46.61,"dims":3},{"year":2007,"score":43.45,"dims":3},{"year":2008,"score":31.76,"dims":3},{"year":2009,"score":20.54,"dims":3},{"year":2010,"score":22.41,"dims":3},{"year":2011,"score":25.28,"dims":3},{"year":2012,"score":31.88,"dims":3},{"year":2013,"score":32.68,"dims":3},{"year":2014,"score":31.73,"dims":3},{"year":2015,"score":29.78,"dims":3},{"year":2016,"score":25.85,"dims":3},{"year":2017,"score":25.31,"dims":3},{"year":2018,"score":23.83,"dims":3},{"year":2019,"score":26.35,"dims":3},{"year":2020,"score":22.25,"dims":3},{"year":2021,"score":21.74,"dims":3},{"year":2022,"score":29.65,"dims":3},{"year":2023,"score":30.67,"dims":3},{"year":2024,"score":25.47,"dims":3}],"dimensions":{"ownership":[{"year":1945,"score":100.0,"basis":1},{"year":1946,"score":99.67,"basis":1},{"year":1947,"score":99.34,"basis":1},{"year":1948,"score":99.0,"basis":1},{"year":1949,"score":98.01,"basis":1},{"year":1950,"score":98.34,"basis":1},{"year":1951,"score":98.67,"basis":1},{"year":1952,"score":97.01,"basis":1},{"year":1953,"score":96.35,"basis":1},{"year":1954,"score":94.68,"basis":1},{"year":1955,"score":93.69,"basis":1},{"year":1956,"score":92.03,"basis":1},{"year":1957,"score":91.69,"basis":1},{"year":1958,"score":90.37,"basis":1},{"year":1959,"score":88.37,"basis":1},{"year":1960,"score":87.04,"basis":1},{"year":1961,"score":85.71,"basis":1},{"year":1962,"score":84.05,"basis":1},{"year":1963,"score":83.06,"basis":1},{"year":1964,"score":82.06,"basis":1},{"year":1965,"score":81.06,"basis":1},{"year":1966,"score":79.07,"basis":1},{"year":1967,"score":77.74,"basis":1},{"year":1968,"score":76.41,"basis":1},{"year":1969,"score":75.42,"basis":1},{"year":1970,"score":73.75,"basis":1},{"year":1971,"score":72.43,"basis":1},{"year":1972,"score":70.76,"basis":1},{"year":1973,"score":71.43,"basis":1},{"year":1974,"score":68.44,"basis":1},{"year":1975,"score":32.73,"basis":2},{"year":1976,"score":65.78,"basis":1},{"year":1977,"score":35.23,"basis":2},{"year":1978,"score":62.79,"basis":1},{"year":1979,"score":33.57,"basis":2},{"year":1980,"score":36.23,"basis":2},{"year":1981,"score":62.46,"basis":1},{"year":1982,"score":36.91,"basis":2},{"year":1983,"score":55.15,"basis":1},{"year":1984,"score":54.42,"basis":2},{"year":1985,"score":28.24,"basis":1},{"year":1986,"score":46.8,"basis":2},{"year":1987,"score":27.57,"basis":1},{"year":1988,"score":55.45,"basis":2},{"year":1989,"score":64.92,"basis":2},{"year":1990,"score":70.61,"basis":3},{"year":1991,"score":67.25,"basis":2},{"year":1992,"score":74.83,"basis":2},{"year":1993,"score":81.33,"basis":3},{"year":1994,"score":78.38,"basis":3},{"year":1995,"score":66.75,"basis":2},{"year":1996,"score":65.42,"basis":2},{"year":1997,"score":73.3,"basis":3},{"year":1998,"score":54.25,"basis":2},{"year":1999,"score":48.66,"basis":2},{"year":2000,"score":63.91,"basis":4},{"year":2001,"score":56.79,"basis":3},{"year":2002,"score":55.89,"basis":4},{"year":2003,"score":47.5,"basis":3},{"year":2004,"score":42.05,"basis":3},{"year":2005,"score":49.95,"basis":4},{"year":2006,"score":46.61,"basis":3},{"year":2007,"score":44.67,"basis":3},{"year":2008,"score":28.14,"basis":2},{"year":2009,"score":4.67,"basis":2},{"year":2010,"score":5.74,"basis":2},{"year":2011,"score":8.3,"basis":2},{"year":2012,"score":16.89,"basis":3},{"year":2013,"score":28.32,"basis":4},{"year":2014,"score":29.28,"basis":4},{"year":2015,"score":27.38,"basis":4},{"year":2016,"score":29.9,"basis":3},{"year":2017,"score":28.82,"basis":3},{"year":2018,"score":23.74,"basis":4},{"year":2019,"score":25.6,"basis":4},{"year":2020,"score":19.82,"basis":4},{"year":2021,"score":26.69,"basis":4},{"year":2022,"score":39.46,"basis":3},{"year":2023,"score":47.15,"basis":3},{"year":2024,"score":39.36,"basis":2},{"year":2025,"score":40.69,"basis":2}],"agency":[{"year":1930,"score":14.89,"basis":1},{"year":1931,"score":22.34,"basis":1},{"year":1932,"score":26.6,"basis":1},{"year":1933,"score":11.7,"basis":1},{"year":1934,"score":17.02,"basis":1},{"year":1935,"score":28.72,"basis":1},{"year":1936,"score":32.98,"basis":1},{"year":1937,"score":54.26,"basis":1},{"year":1938,"score":69.15,"basis":1},{"year":1939,"score":76.6,"basis":1},{"year":1940,"score":65.96,"basis":1},{"year":1941,"score":71.28,"basis":1},{"year":1942,"score":73.4,"basis":1},{"year":1943,"score":81.91,"basis":1},{"year":1944,"score":96.81,"basis":1},{"year":1945,"score":100.0,"basis":1},{"year":1946,"score":97.87,"basis":1},{"year":1947,"score":95.74,"basis":1},{"year":1948,"score":85.11,"basis":1},{"year":1949,"score":88.3,"basis":1},{"year":1950,"score":84.04,"basis":1},{"year":1951,"score":93.62,"basis":1},{"year":1952,"score":87.23,"basis":1},{"year":1953,"score":90.43,"basis":1},{"year":1954,"score":98.94,"basis":1},{"year":1955,"score":90.43,"basis":1},{"year":1956,"score":94.68,"basis":1},{"year":1957,"score":89.36,"basis":1},{"year":1958,"score":90.43,"basis":1},{"year":1959,"score":86.17,"basis":1},{"year":1960,"score":82.98,"basis":1},{"year":1961,"score":80.85,"basis":1},{"year":1962,"score":79.79,"basis":1},{"year":1963,"score":78.72,"basis":1},{"year":1964,"score":77.66,"basis":1},{"year":1965,"score":75.53,"basis":1},{"year":1966,"score":73.4,"basis":1},{"year":1967,"score":71.28,"basis":1},{"year":1968,"score":70.21,"basis":1},{"year":1969,"score":67.02,"basis":1},{"year":1970,"score":68.09,"basis":1},{"year":1971,"score":64.89,"basis":1},{"year":1972,"score":63.83,"basis":1},{"year":1973,"score":60.64,"basis":1},{"year":1974,"score":78.72,"basis":2},{"year":1975,"score":55.92,"basis":2},{"year":1976,"score":62.77,"basis":1},{"year":1977,"score":63.12,"basis":2},{"year":1978,"score":48.19,"basis":2},{"year":1979,"score":61.7,"basis":1},{"year":1980,"score":27.66,"basis":2},{"year":1981,"score":52.13,"basis":1},{"year":1982,"score":51.06,"basis":1},{"year":1983,"score":66.06,"basis":2},{"year":1984,"score":61.11,"basis":3},{"year":1985,"score":73.22,"basis":2},{"year":1986,"score":72.07,"basis":3},{"year":1987,"score":48.66,"basis":3},{"year":1988,"score":60.8,"basis":3},{"year":1989,"score":61.0,"basis":3},{"year":1990,"score":52.24,"basis":3},{"year":1991,"score":48.35,"basis":3},{"year":1992,"score":60.22,"basis":2},{"year":1993,"score":68.2,"basis":3},{"year":1994,"score":69.23,"basis":3},{"year":1995,"score":55.4,"basis":2},{"year":1996,"score":53.61,"basis":2},{"year":1997,"score":51.84,"basis":2},{"year":1998,"score":49.52,"basis":2},{"year":1999,"score":48.27,"basis":2},{"year":2000,"score":61.47,"basis":3},{"year":2001,"score":57.23,"basis":3},{"year":2002,"score":57.99,"basis":3},{"year":2003,"score":53.87,"basis":3},{"year":2004,"score":42.78,"basis":4},{"year":2005,"score":44.55,"basis":3},{"year":2006,"score":36.38,"basis":3},{"year":2007,"score":32.85,"basis":3},{"year":2008,"score":24.92,"basis":2},{"year":2009,"score":20.64,"basis":2},{"year":2010,"score":31.01,"basis":2},{"year":2011,"score":31.73,"basis":2},{"year":2012,"score":32.79,"basis":3},{"year":2013,"score":29.73,"basis":3},{"year":2014,"score":25.97,"basis":3},{"year":2015,"score":22.91,"basis":3},{"year":2016,"score":11.94,"basis":2},{"year":2017,"score":14.44,"basis":2},{"year":2018,"score":11.22,"basis":3},{"year":2019,"score":11.9,"basis":3},{"year":2020,"score":6.73,"basis":3},{"year":2021,"score":2.73,"basis":3},{"year":2022,"score":6.06,"basis":2},{"year":2023,"score":0.53,"basis":2},{"year":2024,"score":1.25,"basis":2}],"resilience":[{"year":1959,"score":67.79,"basis":1},{"year":1960,"score":64.42,"basis":1},{"year":1961,"score":71.54,"basis":1},{"year":1962,"score":80.9,"basis":1},{"year":1963,"score":67.79,"basis":1},{"year":1964,"score":74.91,"basis":1},{"year":1965,"score":77.15,"basis":1},{"year":1966,"score":71.91,"basis":1},{"year":1967,"score":90.64,"basis":1},{"year":1968,"score":84.64,"basis":1},{"year":1969,"score":62.17,"basis":1},{"year":1970,"score":85.77,"basis":1},{"year":1971,"score":95.88,"basis":1},{"year":1972,"score":89.51,"basis":1},{"year":1973,"score":46.75,"basis":2},{"year":1974,"score":49.78,"basis":2},{"year":1975,"score":48.34,"basis":2},{"year":1976,"score":46.73,"basis":2},{"year":1977,"score":37.99,"basis":2},{"year":1978,"score":65.62,"basis":3},{"year":1979,"score":61.05,"basis":3},{"year":1980,"score":28.45,"basis":3},{"year":1981,"score":31.85,"basis":3},{"year":1982,"score":36.06,"basis":3},{"year":1983,"score":32.07,"basis":3},{"year":1984,"score":62.81,"basis":3},{"year":1985,"score":54.62,"basis":3},{"year":1986,"score":51.8,"basis":3},{"year":1987,"score":41.57,"basis":3},{"year":1988,"score":45.66,"basis":3},{"year":1989,"score":48.19,"basis":3},{"year":1990,"score":56.18,"basis":4},{"year":1991,"score":47.64,"basis":4},{"year":1992,"score":63.35,"basis":5},{"year":1993,"score":68.02,"basis":5},{"year":1994,"score":68.45,"basis":5},{"year":1995,"score":73.83,"basis":5},{"year":1996,"score":62.18,"basis":5},{"year":1997,"score":65.58,"basis":5},{"year":1998,"score":57.48,"basis":6},{"year":1999,"score":53.78,"basis":6},{"year":2000,"score":62.54,"basis":6},{"year":2001,"score":56.91,"basis":6},{"year":2002,"score":59.14,"basis":6},{"year":2003,"score":57.15,"basis":6},{"year":2004,"score":59.37,"basis":6},{"year":2005,"score":57.49,"basis":6},{"year":2006,"score":56.81,"basis":5},{"year":2007,"score":52.79,"basis":6},{"year":2008,"score":42.2,"basis":6},{"year":2009,"score":36.25,"basis":6},{"year":2010,"score":30.46,"basis":6},{"year":2011,"score":35.78,"basis":6},{"year":2012,"score":45.92,"basis":6},{"year":2013,"score":39.98,"basis":6},{"year":2014,"score":39.93,"basis":6},{"year":2015,"score":39.02,"basis":5},{"year":2016,"score":35.68,"basis":6},{"year":2017,"score":32.64,"basis":6},{"year":2018,"score":36.48,"basis":6},{"year":2019,"score":41.51,"basis":6},{"year":2020,"score":40.15,"basis":6},{"year":2021,"score":35.77,"basis":6},{"year":2022,"score":43.38,"basis":6},{"year":2023,"score":44.3,"basis":6},{"year":2024,"score":35.78,"basis":4},{"year":2025,"score":57.49,"basis":2}],"entrapment":[{"year":1948,"score":97.01,"basis":1},{"year":1949,"score":89.55,"basis":1},{"year":1950,"score":76.12,"basis":1},{"year":1951,"score":89.55,"basis":1},{"year":1952,"score":76.12,"basis":1},{"year":1953,"score":97.01,"basis":1},{"year":1954,"score":89.55,"basis":1},{"year":1955,"score":89.55,"basis":1},{"year":1956,"score":97.01,"basis":1},{"year":1957,"score":68.66,"basis":1},{"year":1958,"score":65.67,"basis":1},{"year":1959,"score":76.12,"basis":1},{"year":1960,"score":76.12,"basis":1},{"year":1961,"score":76.12,"basis":1},{"year":1962,"score":68.66,"basis":1},{"year":1963,"score":76.12,"basis":1},{"year":1964,"score":76.12,"basis":1},{"year":1965,"score":89.55,"basis":1},{"year":1966,"score":76.12,"basis":1},{"year":1967,"score":65.67,"basis":1},{"year":1968,"score":68.66,"basis":1},{"year":1969,"score":68.66,"basis":1},{"year":1970,"score":68.66,"basis":1},{"year":1971,"score":76.12,"basis":1},{"year":1976,"score":56.72,"basis":1},{"year":1981,"score":50.75,"basis":1},{"year":1982,"score":40.3,"basis":1},{"year":1983,"score":50.75,"basis":1},{"year":1984,"score":56.72,"basis":1},{"year":1985,"score":56.72,"basis":1},{"year":1986,"score":50.75,"basis":1},{"year":1987,"score":56.72,"basis":1},{"year":1988,"score":50.75,"basis":1},{"year":1989,"score":56.72,"basis":1},{"year":1990,"score":56.72,"basis":1},{"year":1991,"score":46.27,"basis":1},{"year":1992,"score":34.33,"basis":1},{"year":1993,"score":46.27,"basis":1},{"year":1994,"score":40.3,"basis":1},{"year":1995,"score":46.27,"basis":1},{"year":1996,"score":40.3,"basis":1},{"year":1997,"score":34.33,"basis":1},{"year":1998,"score":40.3,"basis":1},{"year":1999,"score":34.33,"basis":1},{"year":2000,"score":34.33,"basis":1},{"year":2001,"score":60.34,"basis":2},{"year":2002,"score":49.34,"basis":2},{"year":2003,"score":27.94,"basis":2},{"year":2004,"score":26.26,"basis":2},{"year":2005,"score":39.6,"basis":2},{"year":2006,"score":46.35,"basis":2},{"year":2007,"score":38.1,"basis":2},{"year":2008,"score":37.36,"basis":2},{"year":2009,"score":10.96,"basis":2},{"year":2010,"score":1.83,"basis":2},{"year":2011,"score":2.83,"basis":2},{"year":2012,"score":42.13,"basis":3},{"year":2013,"score":37.0,"basis":3},{"year":2014,"score":33.66,"basis":3},{"year":2015,"score":27.66,"basis":3},{"year":2016,"score":24.33,"basis":3},{"year":2017,"score":45.78,"basis":3},{"year":2018,"score":34.33,"basis":3},{"year":2019,"score":43.77,"basis":3},{"year":2020,"score":29.44,"basis":3},{"year":2021,"score":31.09,"basis":3},{"year":2022,"score":46.3,"basis":3},{"year":2023,"score":53.3,"basis":2},{"year":2024,"score":52.33,"basis":1},{"year":2025,"score":40.0,"basis":1}],"rootedness":[{"year":1948,"score":2.99,"basis":1},{"year":1949,"score":10.45,"basis":1},{"year":1950,"score":54.35,"basis":2},{"year":1951,"score":10.45,"basis":1},{"year":1952,"score":23.88,"basis":1},{"year":1953,"score":2.99,"basis":1},{"year":1954,"score":10.45,"basis":1},{"year":1955,"score":10.45,"basis":1},{"year":1956,"score":2.99,"basis":1},{"year":1957,"score":31.34,"basis":1},{"year":1958,"score":34.33,"basis":1},{"year":1959,"score":23.88,"basis":1},{"year":1960,"score":56.52,"basis":2},{"year":1961,"score":23.88,"basis":1},{"year":1962,"score":31.34,"basis":1},{"year":1963,"score":23.88,"basis":1},{"year":1964,"score":23.88,"basis":1},{"year":1965,"score":0.0,"basis":1},{"year":1966,"score":3.7,"basis":1},{"year":1967,"score":2.06,"basis":1},{"year":1968,"score":5.76,"basis":1},{"year":1969,"score":21.81,"basis":1},{"year":1970,"score":30.45,"basis":1},{"year":1971,"score":18.52,"basis":1},{"year":1972,"score":30.45,"basis":1},{"year":1973,"score":51.44,"basis":1},{"year":1974,"score":46.91,"basis":1},{"year":1975,"score":32.51,"basis":1},{"year":1976,"score":41.56,"basis":1},{"year":1977,"score":46.91,"basis":1},{"year":1978,"score":46.91,"basis":1},{"year":1979,"score":46.91,"basis":1},{"year":1980,"score":45.65,"basis":2},{"year":1981,"score":67.49,"basis":1},{"year":1982,"score":46.91,"basis":1},{"year":1983,"score":44.86,"basis":1},{"year":1984,"score":41.56,"basis":1},{"year":1985,"score":21.81,"basis":1},{"year":1986,"score":5.76,"basis":1},{"year":1987,"score":10.29,"basis":1},{"year":1988,"score":7.41,"basis":1},{"year":1989,"score":15.23,"basis":1},{"year":1990,"score":8.7,"basis":2},{"year":1991,"score":15.23,"basis":1},{"year":1992,"score":18.52,"basis":1},{"year":1993,"score":26.75,"basis":1},{"year":1994,"score":12.9,"basis":1},{"year":1995,"score":35.48,"basis":1},{"year":1996,"score":41.94,"basis":1},{"year":1997,"score":38.71,"basis":1},{"year":1998,"score":16.13,"basis":1},{"year":1999,"score":9.68,"basis":1},{"year":2000,"score":14.77,"basis":3},{"year":2001,"score":29.03,"basis":1},{"year":2002,"score":19.35,"basis":1},{"year":2003,"score":6.45,"basis":1},{"year":2004,"score":3.23,"basis":1},{"year":2005,"score":18.45,"basis":5},{"year":2006,"score":16.38,"basis":5},{"year":2007,"score":18.24,"basis":5},{"year":2008,"score":26.52,"basis":5},{"year":2009,"score":36.32,"basis":5},{"year":2010,"score":45.62,"basis":5},{"year":2011,"score":55.46,"basis":5},{"year":2012,"score":49.89,"basis":5},{"year":2013,"score":60.62,"basis":5},{"year":2014,"score":70.66,"basis":5},{"year":2015,"score":61.51,"basis":5},{"year":2016,"score":53.68,"basis":5},{"year":2017,"score":64.54,"basis":5},{"year":2018,"score":55.13,"basis":5},{"year":2019,"score":53.44,"basis":5},{"year":2020,"score":49.16,"basis":5},{"year":2021,"score":47.2,"basis":5},{"year":2022,"score":34.77,"basis":5},{"year":2023,"score":29.87,"basis":5},{"year":2024,"score":48.39,"basis":1},{"year":2025,"score":54.84,"basis":1}]},"indicators":{"ownership":[{"id":"ownership-net-assets","name":"Net Assets (Top 10% Share)","current_score":45.83,"current_year":2025,"data":[{"year":1989,"score":76.39},{"year":1990,"score":90.97},{"year":1991,"score":93.06},{"year":1992,"score":99.31},{"year":1993,"score":93.06},{"year":1994,"score":83.33},{"year":1995,"score":90.97},{"year":1996,"score":76.39},{"year":1997,"score":73.61},{"year":1998,"score":73.61},{"year":1999,"score":68.06},{"year":2000,"score":68.06},{"year":2001,"score":64.58},{"year":2002,"score":63.19},{"year":2003,"score":56.25},{"year":2004,"score":45.83},{"year":2005,"score":45.83},{"year":2006,"score":38.89},{"year":2007,"score":31.94},{"year":2008,"score":14.58},{"year":2009,"score":6.25},{"year":2010,"score":0.0},{"year":2011,"score":0.0},{"year":2012,"score":8.33},{"year":2013,"score":12.5},{"year":2014,"score":14.58},{"year":2015,"score":19.44},{"year":2016,"score":22.22},{"year":2017,"score":24.31},{"year":2018,"score":29.17},{"year":2019,"score":31.94},{"year":2020,"score":37.5},{"year":2021,"score":40.97},{"year":2022,"score":56.25},{"year":2023,"score":45.83},{"year":2024,"score":45.83},{"year":2025,"score":45.83}]},{"id":"ownership-corp-equity","name":"Corporate Equity Concentration","current_score":41.53,"current_year":2025,"data":[{"year":1945,"score":100.0},{"year":1946,"score":99.67},{"year":1947,"score":99.34},{"year":1948,"score":99.0},{"year":1949,"score":98.01},{"year":1950,"score":98.34},{"year":1951,"score":98.67},{"year":1952,"score":96.68},{"year":1953,"score":95.35},{"year":1954,"score":94.02},{"year":1955,"score":92.36},{"year":1956,"score":92.69},{"year":1957,"score":90.03},{"year":1958,"score":88.7},{"year":1959,"score":87.38},{"year":1960,"score":86.38},{"year":1961,"score":84.39},{"year":1962,"score":85.38},{"year":1963,"score":81.4},{"year":1964,"score":80.73},{"year":1965,"score":80.07},{"year":1966,"score":78.07},{"year":1967,"score":76.74},{"year":1968,"score":77.08},{"year":1969,"score":74.09},{"year":1970,"score":72.76},{"year":1971,"score":71.1},{"year":1972,"score":72.09},{"year":1973,"score":68.77},{"year":1974,"score":63.79},{"year":1975,"score":65.12},{"year":1976,"score":67.44},{"year":1977,"score":63.46},{"year":1978,"score":60.13},{"year":1979,"score":62.13},{"year":1980,"score":63.12},{"year":1981,"score":58.47},{"year":1982,"score":57.14},{"year":1983,"score":46.18},{"year":1984,"score":33.55},{"year":1985,"score":22.92},{"year":1986,"score":33.22},{"year":1987,"score":22.59},{"year":1988,"score":50.83},{"year":1989,"score":52.16},{"year":1990,"score":48.17},{"year":1991,"score":56.81},{"year":1992,"score":57.48},{"year":1993,"score":55.48},{"year":1994,"score":52.49},{"year":1995,"score":49.5},{"year":1996,"score":42.86},{"year":1997,"score":38.54},{"year":1998,"score":30.23},{"year":1999,"score":23.92},{"year":2000,"score":6.31},{"year":2001,"score":4.65},{"year":2002,"score":0.66},{"year":2003,"score":4.98},{"year":2004,"score":1.66},{"year":2005,"score":13.29},{"year":2006,"score":41.86},{"year":2007,"score":29.57},{"year":2008,"score":1.99},{"year":2009,"score":7.64},{"year":2010,"score":13.95},{"year":2011,"score":5.65},{"year":2012,"score":9.3},{"year":2013,"score":9.63},{"year":2014,"score":14.29},{"year":2015,"score":16.94},{"year":2016,"score":23.26},{"year":2017,"score":26.91},{"year":2018,"score":20.6},{"year":2019,"score":26.25},{"year":2020,"score":30.56},{"year":2021,"score":31.89},{"year":2022,"score":40.2},{"year":2023,"score":34.22},{"year":2024,"score":31.23},{"year":2025,"score":41.53}]},{"id":"ownership-coop-employment","name":"Co-op Employment","current_score":0.0,"current_year":2021,"data":[{"year":2000,"score":100.0},{"year":2001,"score":93.33},{"year":2002,"score":80.0},{"year":2003,"score":80.0},{"year":2004,"score":73.33},{"year":2005,"score":60.0},{"year":2006,"score":60.0},{"year":2007,"score":53.33},{"year":2012,"score":46.67},{"year":2013,"score":33.33},{"year":2014,"score":33.33},{"year":2015,"score":26.67},{"year":2018,"score":13.33},{"year":2019,"score":20.0},{"year":2020,"score":6.67},{"year":2021,"score":0.0}]},{"id":"ownership-esop","name":"ESOP Participants","current_score":44.0,"current_year":2023,"data":[{"year":1975,"score":0.0},{"year":1977,"score":4.0},{"year":1979,"score":8.0},{"year":1980,"score":12.0},{"year":1982,"score":16.0},{"year":1984,"score":64.0},{"year":1986,"score":72.0},{"year":1988,"score":80.0},{"year":1990,"score":80.0},{"year":1993,"score":92.0},{"year":1994,"score":96.0},{"year":1997,"score":100.0},{"year":2000,"score":68.0},{"year":2002,"score":76.0},{"year":2005,"score":88.0},{"year":2013,"score":60.0},{"year":2014,"score":56.0},{"year":2015,"score":52.0},{"year":2016,"score":48.0},{"year":2017,"score":40.0},{"year":2018,"score":28.0},{"year":2019,"score":24.0},{"year":2020,"score":20.0},{"year":2021,"score":32.0},{"year":2022,"score":36.0},{"year":2023,"score":44.0}]}],"agency":[{"id":"agency-union-density","name":"Union Density","current_score":0.0,"current_year":2024,"data":[{"year":1930,"score":14.89},{"year":1931,"score":22.34},{"year":1932,"score":26.6},{"year":1933,"score":11.7},{"year":1934,"score":17.02},{"year":1935,"score":28.72},{"year":1936,"score":32.98},{"year":1937,"score":54.26},{"year":1938,"score":69.15},{"year":1939,"score":76.6},{"year":1940,"score":65.96},{"year":1941,"score":71.28},{"year":1942,"score":73.4},{"year":1943,"score":81.91},{"year":1944,"score":96.81},{"year":1945,"score":100.0},{"year":1946,"score":97.87},{"year":1947,"score":95.74},{"year":1948,"score":85.11},{"year":1949,"score":88.3},{"year":1950,"score":84.04},{"year":1951,"score":93.62},{"year":1952,"score":87.23},{"year":1953,"score":90.43},{"year":1954,"score":98.94},{"year":1955,"score":90.43},{"year":1956,"score":94.68},{"year":1957,"score":89.36},{"year":1958,"score":90.43},{"year":1959,"score":86.17},{"year":1960,"score":82.98},{"year":1961,"score":80.85},{"year":1962,"score":79.79},{"year":1963,"score":78.72},{"year":1964,"score":77.66},{"year":1965,"score":75.53},{"year":1966,"score":73.4},{"year":1967,"score":71.28},{"year":1968,"score":70.21},{"year":1969,"score":67.02},{"year":1970,"score":68.09},{"year":1971,"score":64.89},{"year":1972,"score":63.83},{"year":1973,"score":60.64},{"year":1974,"score":57.45},{"year":1975,"score":58.51},{"year":1976,"score":62.77},{"year":1977,"score":59.57},{"year":1978,"score":56.38},{"year":1979,"score":61.7},{"year":1980,"score":55.32},{"year":1981,"score":52.13},{"year":1982,"score":51.06},{"year":1983,"score":52.13},{"year":1984,"score":50.0},{"year":1985,"score":48.94},{"year":1986,"score":47.87},{"year":1987,"score":46.81},{"year":1988,"score":45.74},{"year":1989,"score":44.68},{"year":1990,"score":42.55},{"year":1991,"score":42.55},{"year":1992,"score":40.43},{"year":1993,"score":40.43},{"year":1994,"score":39.36},{"year":1995,"score":38.3},{"year":1996,"score":37.23},{"year":1997,"score":36.17},{"year":1998,"score":34.04},{"year":1999,"score":34.04},{"year":2000,"score":31.91},{"year":2001,"score":30.85},{"year":2002,"score":29.79},{"year":2003,"score":26.6},{"year":2004,"score":24.47},{"year":2005,"score":24.47},{"year":2006,"score":19.15},{"year":2007,"score":20.21},{"year":2008,"score":22.34},{"year":2009,"score":21.28},{"year":2010,"score":17.02},{"year":2011,"score":15.96},{"year":2012,"score":11.7},{"year":2013,"score":11.7},{"year":2014,"score":9.57},{"year":2015,"score":9.57},{"year":2016,"score":6.38},{"year":2017,"score":6.38},{"year":2018,"score":5.32},{"year":2019,"score":3.19},{"year":2020,"score":8.51},{"year":2021,"score":3.19},{"year":2022,"score":2.13},{"year":2023,"score":1.06},{"year":2024,"score":0.0}]},{"id":"agency-coop-governance","name":"Co-op Governance","current_score":0.0,"current_year":2021,"data":[{"year":2000,"score":100.0},{"year":2001,"score":93.33},{"year":2002,"score":86.67},{"year":2003,"score":80.0},{"year":2004,"score":73.33},{"year":2005,"score":66.67},{"year":2006,"score":60.0},{"year":2007,"score":53.33},{"year":2012,"score":46.67},{"year":2013,"score":40.0},{"year":2014,"score":33.33},{"year":2015,"score":26.67},{"year":2018,"score":13.33},{"year":2019,"score":20.0},{"year":2020,"score":6.67},{"year":2021,"score":0.0}]},{"id":"agency-mutual-thrifts","name":"Mutual Thrifts","current_score":2.5,"current_year":2024,"data":[{"year":1984,"score":100.0},{"year":1985,"score":97.5},{"year":1986,"score":95.0},{"year":1987,"score":92.5},{"year":1988,"score":90.0},{"year":1989,"score":85.0},{"year":1990,"score":87.5},{"year":1991,"score":82.5},{"year":1992,"score":80.0},{"year":1993,"score":77.5},{"year":1994,"score":75.0},{"year":1995,"score":72.5},{"year":1996,"score":70.0},{"year":1997,"score":67.5},{"year":1998,"score":65.0},{"year":1999,"score":62.5},{"year":2000,"score":52.5},{"year":2001,"score":47.5},{"year":2002,"score":57.5},{"year":2003,"score":55.0},{"year":2004,"score":60.0},{"year":2005,"score":42.5},{"year":2006,"score":30.0},{"year":2007,"score":25.0},{"year":2008,"score":27.5},{"year":2009,"score":20.0},{"year":2010,"score":45.0},{"year":2011,"score":47.5},{"year":2012,"score":40.0},{"year":2013,"score":37.5},{"year":2014,"score":35.0},{"year":2015,"score":32.5},{"year":2016,"score":17.5},{"year":2017,"score":22.5},{"year":2018,"score":15.0},{"year":2019,"score":12.5},{"year":2020,"score":5.0},{"year":2021,"score":5.0},{"year":2022,"score":10.0},{"year":2023,"score":0.0},{"year":2024,"score":2.5}]},{"id":"civic-association-membership","name":"Association Membership","current_score":13.33,"current_year":2004,"data":[{"year":1974,"score":100.0},{"year":1975,"score":53.33},{"year":1977,"score":66.67},{"year":1978,"score":40.0},{"year":1980,"score":0.0},{"year":1983,"score":80.0},{"year":1984,"score":33.33},{"year":1986,"score":73.33},{"year":1987,"score":6.67},{"year":1988,"score":46.67},{"year":1989,"score":53.33},{"year":1990,"score":26.67},{"year":1991,"score":20.0},{"year":1993,"score":86.67},{"year":1994,"score":93.33},{"year":2004,"score":13.33}]}],"resilience":[{"id":"resilience-economic-diversification","name":"Economic Diversification","current_score":65.22,"current_year":2023,"data":[{"year":1998,"score":0.0},{"year":1999,"score":30.43},{"year":2000,"score":69.57},{"year":2001,"score":91.3},{"year":2002,"score":100.0},{"year":2003,"score":82.61},{"year":2004,"score":73.91},{"year":2005,"score":78.26},{"year":2007,"score":95.65},{"year":2008,"score":86.96},{"year":2009,"score":60.87},{"year":2010,"score":17.39},{"year":2011,"score":4.35},{"year":2012,"score":13.04},{"year":2013,"score":34.78},{"year":2014,"score":39.13},{"year":2016,"score":26.09},{"year":2017,"score":26.09},{"year":2018,"score":43.48},{"year":2019,"score":47.83},{"year":2020,"score":52.17},{"year":2021,"score":8.7},{"year":2022,"score":56.52},{"year":2023,"score":65.22}]},{"id":"resilience-community-banking","name":"Community Banking","current_score":12.5,"current_year":2024,"data":[{"year":1992,"score":100.0},{"year":1993,"score":96.88},{"year":1994,"score":93.75},{"year":1995,"score":90.62},{"year":1996,"score":87.5},{"year":1997,"score":84.38},{"year":1998,"score":81.25},{"year":1999,"score":78.12},{"year":2000,"score":75.0},{"year":2001,"score":71.88},{"year":2002,"score":68.75},{"year":2003,"score":65.62},{"year":2004,"score":62.5},{"year":2005,"score":59.38},{"year":2006,"score":56.25},{"year":2007,"score":53.12},{"year":2008,"score":46.88},{"year":2009,"score":50.0},{"year":2010,"score":43.75},{"year":2011,"score":40.62},{"year":2012,"score":37.5},{"year":2013,"score":34.38},{"year":2014,"score":31.25},{"year":2015,"score":28.12},{"year":2016,"score":25.0},{"year":2017,"score":21.88},{"year":2018,"score":18.75},{"year":2019,"score":15.62},{"year":2020,"score":9.38},{"year":2021,"score":3.12},{"year":2022,"score":0.0},{"year":2023,"score":6.25},{"year":2024,"score":12.5}]},{"id":"resilience-local-business-survival","name":"Local Business Survival","current_score":75.56,"current_year":2023,"data":[{"year":1978,"score":100.0},{"year":1979,"score":91.11},{"year":1980,"score":15.56},{"year":1981,"score":17.78},{"year":1982,"score":11.11},{"year":1983,"score":6.67},{"year":1984,"score":95.56},{"year":1985,"score":84.44},{"year":1986,"score":73.33},{"year":1987,"score":44.44},{"year":1988,"score":57.78},{"year":1989,"score":60.0},{"year":1990,"score":46.67},{"year":1991,"score":4.44},{"year":1992,"score":20.0},{"year":1993,"score":31.11},{"year":1994,"score":51.11},{"year":1995,"score":88.89},{"year":1996,"score":42.22},{"year":1997,"score":64.44},{"year":1998,"score":80.0},{"year":1999,"score":40.0},{"year":2000,"score":82.22},{"year":2001,"score":22.22},{"year":2002,"score":8.89},{"year":2003,"score":28.89},{"year":2004,"score":62.22},{"year":2005,"score":66.67},{"year":2006,"score":93.33},{"year":2007,"score":48.89},{"year":2008,"score":26.67},{"year":2009,"score":0.0},{"year":2010,"score":13.33},{"year":2011,"score":53.33},{"year":2012,"score":86.67},{"year":2013,"score":71.11},{"year":2014,"score":77.78},{"year":2015,"score":68.89},{"year":2016,"score":55.56},{"year":2017,"score":33.33},{"year":2018,"score":35.56},{"year":2019,"score":37.78},{"year":2020,"score":24.44},{"year":2021,"score":2.22},{"year":2022,"score":97.78},{"year":2023,"score":75.56}]},{"id":"resilience-household-savings","name":"Household Savings","current_score":6.37,"current_year":2025,"data":[{"year":1959,"score":63.67},{"year":1960,"score":61.42},{"year":1961,"score":80.9},{"year":1962,"score":67.79},{"year":1963,"score":74.91},{"year":1964,"score":87.27},{"year":1965,"score":78.65},{"year":1966,"score":83.52},{"year":1967,"score":90.64},{"year":1968,"score":69.66},{"year":1969,"score":80.9},{"year":1970,"score":94.76},{"year":1971,"score":94.38},{"year":1972,"score":95.88},{"year":1973,"score":98.5},{"year":1974,"score":97.38},{"year":1975,"score":92.13},{"year":1976,"score":71.91},{"year":1977,"score":77.15},{"year":1978,"score":66.67},{"year":1979,"score":59.93},{"year":1980,"score":78.65},{"year":1981,"score":92.88},{"year":1982,"score":71.91},{"year":1983,"score":61.42},{"year":1984,"score":74.91},{"year":1985,"score":55.06},{"year":1986,"score":46.07},{"year":1987,"score":47.57},{"year":1988,"score":50.56},{"year":1989,"score":47.57},{"year":1990,"score":47.57},{"year":1991,"score":57.68},{"year":1992,"score":54.31},{"year":1993,"score":43.45},{"year":1994,"score":41.95},{"year":1995,"score":35.96},{"year":1996,"score":31.09},{"year":1997,"score":29.21},{"year":1998,"score":25.84},{"year":1999,"score":7.49},{"year":2000,"score":8.99},{"year":2001,"score":5.24},{"year":2002,"score":20.6},{"year":2003,"score":13.86},{"year":2004,"score":10.11},{"year":2005,"score":1.87},{"year":2006,"score":3.0},{"year":2007,"score":0.37},{"year":2008,"score":23.97},{"year":2009,"score":18.73},{"year":2010,"score":29.21},{"year":2011,"score":36.7},{"year":2012,"score":56.18},{"year":2013,"score":11.61},{"year":2014,"score":24.34},{"year":2015,"score":24.34},{"year":2016,"score":17.23},{"year":2017,"score":20.6},{"year":2018,"score":43.82},{"year":2019,"score":38.2},{"year":2020,"score":88.01},{"year":2021,"score":38.2},{"year":2022,"score":6.74},{"year":2023,"score":20.6},{"year":2024,"score":12.73},{"year":2025,"score":6.37}]},{"id":"resilience-earnings-instability","name":"Earnings Instability","current_score":0.0,"current_year":2024,"data":[{"year":1990,"score":100.0},{"year":1991,"score":97.06},{"year":1992,"score":94.12},{"year":1993,"score":91.18},{"year":1994,"score":88.24},{"year":1995,"score":85.29},{"year":1996,"score":82.35},{"year":1997,"score":79.41},{"year":1998,"score":76.47},{"year":1999,"score":73.53},{"year":2000,"score":70.59},{"year":2001,"score":67.65},{"year":2002,"score":64.71},{"year":2003,"score":61.76},{"year":2004,"score":58.82},{"year":2005,"score":55.88},{"year":2006,"score":52.94},{"year":2007,"score":50.0},{"year":2008,"score":47.06},{"year":2009,"score":47.06},{"year":2010,"score":41.18},{"year":2011,"score":38.24},{"year":2012,"score":35.29},{"year":2013,"score":32.35},{"year":2014,"score":29.41},{"year":2015,"score":26.47},{"year":2016,"score":23.53},{"year":2017,"score":20.59},{"year":2018,"score":17.65},{"year":2019,"score":14.71},{"year":2020,"score":11.76},{"year":2021,"score":8.82},{"year":2022,"score":5.88},{"year":2023,"score":2.94},{"year":2024,"score":0.0}]},{"id":"ownership-credit-union-share","name":"Credit Union Share","current_score":96.67,"current_year":2025,"data":[{"year":1973,"score":0.48},{"year":1974,"score":0.95},{"year":1975,"score":5.24},{"year":1976,"score":10.95},{"year":1977,"score":16.67},{"year":1978,"score":16.19},{"year":1979,"score":11.43},{"year":1980,"score":10.0},{"year":1981,"score":7.14},{"year":1982,"score":13.33},{"year":1983,"score":20.48},{"year":1984,"score":21.43},{"year":1985,"score":24.29},{"year":1986,"score":26.19},{"year":1987,"score":28.1},{"year":1988,"score":29.05},{"year":1989,"score":26.67},{"year":1990,"score":30.95},{"year":1991,"score":37.14},{"year":1992,"score":59.52},{"year":1993,"score":67.62},{"year":1994,"score":60.48},{"year":1995,"score":49.05},{"year":1996,"score":54.29},{"year":1997,"score":55.24},{"year":1998,"score":62.38},{"year":1999,"score":63.33},{"year":2000,"score":51.43},{"year":2001,"score":81.43},{"year":2002,"score":86.67},{"year":2003,"score":88.57},{"year":2004,"score":81.9},{"year":2005,"score":76.19},{"year":2006,"score":61.43},{"year":2007,"score":43.33},{"year":2008,"score":34.29},{"year":2009,"score":42.86},{"year":2010,"score":38.57},{"year":2011,"score":46.19},{"year":2012,"score":54.76},{"year":2013,"score":40.48},{"year":2014,"score":38.1},{"year":2015,"score":48.1},{"year":2016,"score":67.14},{"year":2017,"score":73.81},{"year":2018,"score":80.48},{"year":2019,"score":84.76},{"year":2020,"score":89.52},{"year":2021,"score":90.0},{"year":2022,"score":94.76},{"year":2023,"score":97.14},{"year":2024,"score":97.62},{"year":2025,"score":96.67}]}],"entrapment":[{"id":"entrapment-labor-dynamism","name":"Labor Dynamism (Quit Rate)","current_score":40.0,"current_year":2025,"data":[{"year":2000,"score":67.33},{"year":2001,"score":40.0},{"year":2002,"score":29.0},{"year":2003,"score":29.0},{"year":2004,"score":40.0},{"year":2005,"score":52.33},{"year":2006,"score":67.33},{"year":2007,"score":40.0},{"year":2008,"score":7.0},{"year":2009,"score":2.67},{"year":2010,"score":7.0},{"year":2011,"score":7.0},{"year":2012,"score":7.0},{"year":2013,"score":18.0},{"year":2014,"score":22.67},{"year":2015,"score":52.33},{"year":2016,"score":52.33},{"year":2017,"score":67.33},{"year":2018,"score":78.33},{"year":2019,"score":78.33},{"year":2020,"score":89.33},{"year":2021,"score":98.0},{"year":2022,"score":94.67},{"year":2023,"score":52.33},{"year":2024,"score":29.0},{"year":2025,"score":40.0}]},{"id":"rootedness-migration-rates","name":"Migration Rates","current_score":14.93,"current_year":2023,"data":[{"year":1948,"score":97.01},{"year":1949,"score":89.55},{"year":1950,"score":76.12},{"year":1951,"score":89.55},{"year":1952,"score":76.12},{"year":1953,"score":97.01},{"year":1954,"score":89.55},{"year":1955,"score":89.55},{"year":1956,"score":97.01},{"year":1957,"score":68.66},{"year":1958,"score":65.67},{"year":1959,"score":76.12},{"year":1960,"score":76.12},{"year":1961,"score":76.12},{"year":1962,"score":68.66},{"year":1963,"score":76.12},{"year":1964,"score":76.12},{"year":1965,"score":89.55},{"year":1966,"score":76.12},{"year":1967,"score":65.67},{"year":1968,"score":68.66},{"year":1969,"score":68.66},{"year":1970,"score":68.66},{"year":1971,"score":76.12},{"year":1976,"score":56.72},{"year":1981,"score":50.75},{"year":1982,"score":40.3},{"year":1983,"score":50.75},{"year":1984,"score":56.72},{"year":1985,"score":56.72},{"year":1986,"score":50.75},{"year":1987,"score":56.72},{"year":1988,"score":50.75},{"year":1989,"score":56.72},{"year":1990,"score":56.72},{"year":1991,"score":46.27},{"year":1992,"score":34.33},{"year":1993,"score":46.27},{"year":1994,"score":40.3},{"year":1995,"score":46.27},{"year":1996,"score":40.3},{"year":1997,"score":34.33},{"year":1998,"score":40.3},{"year":1999,"score":34.33},{"year":2000,"score":34.33},{"year":2001,"score":31.34},{"year":2002,"score":31.34},{"year":2003,"score":26.87},{"year":2004,"score":29.85},{"year":2005,"score":26.87},{"year":2006,"score":25.37},{"year":2007,"score":23.88},{"year":2008,"score":22.39},{"year":2009,"score":14.93},{"year":2010,"score":2.99},{"year":2011,"score":2.99},{"year":2012,"score":19.4},{"year":2013,"score":2.99},{"year":2014,"score":2.99},{"year":2015,"score":2.99},{"year":2016,"score":2.99},{"year":2017,"score":0.0},{"year":2018,"score":2.99},{"year":2019,"score":2.99},{"year":2020,"score":0.0},{"year":2021,"score":14.93},{"year":2022,"score":20.9},{"year":2023,"score":14.93}]},{"id":"rootedness-brain-drain","name":"Brain Drain","current_score":20.0,"current_year":2022,"data":[{"year":2012,"score":100.0},{"year":2013,"score":90.0},{"year":2014,"score":80.0},{"year":2015,"score":40.0},{"year":2016,"score":30.0},{"year":2017,"score":70.0},{"year":2018,"score":60.0},{"year":2019,"score":50.0},{"year":2020,"score":10.0},{"year":2021,"score":0.0},{"year":2022,"score":20.0}]}],"rootedness":[{"id":"rootedness-born-in-state","name":"Born-in-State Rate (IPUMS)","current_score":0.0,"current_year":2023,"data":[{"year":1950,"score":100.0},{"year":1960,"score":95.65},{"year":1980,"score":91.3},{"year":1990,"score":13.04},{"year":2000,"score":8.7},{"year":2005,"score":39.13},{"year":2006,"score":34.78},{"year":2007,"score":21.74},{"year":2008,"score":30.43},{"year":2009,"score":47.83},{"year":2010,"score":52.17},{"year":2011,"score":73.91},{"year":2012,"score":65.22},{"year":2013,"score":82.61},{"year":2014,"score":86.96},{"year":2015,"score":73.91},{"year":2016,"score":60.87},{"year":2017,"score":69.57},{"year":2018,"score":56.52},{"year":2019,"score":43.48},{"year":2020,"score":26.09},{"year":2021,"score":17.39},{"year":2022,"score":4.35},{"year":2023,"score":0.0}]},{"id":"rootedness-college-retention","name":"College Retention (IPUMS)","current_score":91.3,"current_year":2023,"data":[{"year":1950,"score":8.7},{"year":1960,"score":17.39},{"year":1980,"score":0.0},{"year":1990,"score":4.35},{"year":2000,"score":13.04},{"year":2005,"score":21.74},{"year":2006,"score":30.43},{"year":2007,"score":26.09},{"year":2008,"score":34.78},{"year":2009,"score":39.13},{"year":2010,"score":43.48},{"year":2011,"score":47.83},{"year":2012,"score":52.17},{"year":2013,"score":56.52},{"year":2014,"score":69.57},{"year":2015,"score":60.87},{"year":2016,"score":65.22},{"year":2017,"score":73.91},{"year":2018,"score":78.26},{"year":2019,"score":86.96},{"year":2020,"score":82.61},{"year":2021,"score":100.0},{"year":2022,"score":95.65},{"year":2023,"score":91.3}]},{"id":"rootedness-multigenerational","name":"Multigenerational Households","current_score":54.84,"current_year":2025,"data":[{"year":1994,"score":12.9},{"year":1995,"score":35.48},{"year":1996,"score":41.94},{"year":1997,"score":38.71},{"year":1998,"score":16.13},{"year":1999,"score":9.68},{"year":2000,"score":22.58},{"year":2001,"score":29.03},{"year":2002,"score":19.35},{"year":2003,"score":6.45},{"year":2004,"score":3.23},{"year":2005,"score":25.81},{"year":2006,"score":0.0},{"year":2007,"score":32.26},{"year":2008,"score":45.16},{"year":2009,"score":61.29},{"year":2010,"score":93.55},{"year":2011,"score":100.0},{"year":2012,"score":70.97},{"year":2013,"score":80.65},{"year":2014,"score":96.77},{"year":2015,"score":83.87},{"year":2016,"score":64.52},{"year":2017,"score":90.32},{"year":2018,"score":74.19},{"year":2019,"score":64.52},{"year":2020,"score":87.1},{"year":2021,"score":74.19},{"year":2022,"score":51.61},{"year":2023,"score":58.06},{"year":2024,"score":48.39},{"year":2025,"score":54.84}]},{"id":"rootedness-proximity-birthplace","name":"Proximity to Birthplace","current_score":0.0,"current_year":2023,"data":[{"year":2005,"score":5.56},{"year":2006,"score":16.67},{"year":2007,"score":11.11},{"year":2008,"score":22.22},{"year":2009,"score":33.33},{"year":2010,"score":38.89},{"year":2011,"score":55.56},{"year":2012,"score":61.11},{"year":2013,"score":83.33},{"year":2014,"score":100.0},{"year":2015,"score":88.89},{"year":2016,"score":77.78},{"year":2017,"score":88.89},{"year":2018,"score":66.67},{"year":2019,"score":72.22},{"year":2020,"score":50.0},{"year":2021,"score":44.44},{"year":2022,"score":22.22},{"year":2023,"score":0.0}]},{"id":"rootedness-residential-tenure","name":"Residential Tenure","current_score":0.0,"current_year":2023,"data":[{"year":2005,"score":0.0},{"year":2006,"score":0.0},{"year":2007,"score":0.0},{"year":2008,"score":0.0},{"year":2009,"score":0.0},{"year":2010,"score":0.0},{"year":2011,"score":0.0},{"year":2012,"score":0.0},{"year":2013,"score":0.0},{"year":2014,"score":0.0},{"year":2015,"score":0.0},{"year":2016,"score":0.0},{"year":2017,"score":0.0},{"year":2018,"score":0.0},{"year":2019,"score":0.0},{"year":2020,"score":0.0},{"year":2021,"score":0.0},{"year":2022,"score":0.0},{"year":2023,"score":0.0}]}]},"dim_meta":{"ownership":{"name":"Ownership","question":"Who holds a productive stake?","color":"#1a5276","current_score":40.69,"current_year":2025,"basis":2},"agency":{"name":"Agency","question":"Can people shape decisions?","color":"#c0392b","current_score":1.25,"current_year":2024,"basis":2},"resilience":{"name":"Community Resilience","question":"Can communities absorb shocks?","color":"#27ae60","current_score":57.49,"current_year":2025,"basis":2},"entrapment":{"name":"Economic Freedom","question":"Do people have real exit options?","color":"#d4a017","current_score":40.0,"current_year":2025,"basis":1,"caveat":"higher score = more economic freedom"},"rootedness":{"name":"Rootedness","question":"Do people choose to stay?","color":"#8e44ad","caveat":"Provisional — under validation. Diverges from other dimensions.","current_score":54.84,"current_year":2025,"basis":1}},"current_composite":{"score":25.47,"year":2024},"distress_overlay":[{"year":1920,"score":50.51,"basis":4},{"year":1921,"score":68.51,"basis":4},{"year":1922,"score":69.01,"basis":4},{"year":1923,"score":62.6,"basis":4},{"year":1924,"score":67.66,"basis":4},{"year":1925,"score":63.04,"basis":4},{"year":1926,"score":59.77,"basis":4},{"year":1927,"score":57.44,"basis":4},{"year":1928,"score":54.51,"basis":4},{"year":1929,"score":52.77,"basis":4},{"year":1930,"score":64.93,"basis":4},{"year":1931,"score":70.11,"basis":5},{"year":1932,"score":75.13,"basis":5},{"year":1933,"score":62.45,"basis":5},{"year":1934,"score":46.4,"basis":5},{"year":1935,"score":41.78,"basis":5},{"year":1936,"score":39.11,"basis":5},{"year":1937,"score":37.76,"basis":5},{"year":1938,"score":43.83,"basis":5},{"year":1939,"score":35.47,"basis":5},{"year":1940,"score":27.28,"basis":5},{"year":1941,"score":20.15,"basis":5},{"year":1942,"score":16.34,"basis":5},{"year":1943,"score":20.7,"basis":5},{"year":1944,"score":25.52,"basis":5},{"year":1945,"score":24.71,"basis":5},{"year":1946,"score":0.0,"basis":5},{"year":1947,"score":18.47,"basis":5},{"year":1948,"score":33.94,"basis":6},{"year":1949,"score":31.98,"basis":6},{"year":1950,"score":26.87,"basis":6},{"year":1951,"score":21.99,"basis":6},{"year":1952,"score":18.07,"basis":6},{"year":1953,"score":19.08,"basis":6},{"year":1954,"score":21.67,"basis":6},{"year":1955,"score":23.5,"basis":6},{"year":1956,"score":23.82,"basis":6},{"year":1957,"score":25.09,"basis":6},{"year":1958,"score":23.82,"basis":7},{"year":1959,"score":23.1,"basis":7},{"year":1960,"score":22.63,"basis":7},{"year":1961,"score":22.29,"basis":7},{"year":1962,"score":25.21,"basis":7},{"year":1963,"score":25.25,"basis":7},{"year":1964,"score":24.32,"basis":7},{"year":1965,"score":27.42,"basis":7},{"year":1966,"score":29.29,"basis":7},{"year":1967,"score":29.23,"basis":7},{"year":1968,"score":28.99,"basis":7},{"year":1969,"score":33.3,"basis":7},{"year":1970,"score":39.23,"basis":7},{"year":1971,"score":41.93,"basis":7},{"year":1972,"score":45.3,"basis":7},{"year":1973,"score":48.66,"basis":7},{"year":1974,"score":52.18,"basis":7},{"year":1975,"score":55.0,"basis":7},{"year":1976,"score":54.89,"basis":7},{"year":1977,"score":57.28,"basis":7},{"year":1978,"score":52.47,"basis":7},{"year":1979,"score":52.68,"basis":7},{"year":1980,"score":49.89,"basis":7},{"year":1981,"score":49.25,"basis":7},{"year":1982,"score":47.11,"basis":7},{"year":1983,"score":46.49,"basis":7},{"year":1984,"score":46.32,"basis":7},{"year":1985,"score":47.3,"basis":7},{"year":1986,"score":49.23,"basis":7},{"year":1987,"score":49.52,"basis":7},{"year":1988,"score":49.77,"basis":7},{"year":1989,"score":48.3,"basis":7},{"year":1990,"score":48.23,"basis":7},{"year":1991,"score":46.22,"basis":7},{"year":1992,"score":47.59,"basis":7},{"year":1993,"score":51.77,"basis":7},{"year":1994,"score":55.4,"basis":7},{"year":1995,"score":57.21,"basis":7},{"year":1996,"score":56.04,"basis":7},{"year":1997,"score":54.14,"basis":7},{"year":1998,"score":53.82,"basis":7},{"year":1999,"score":49.58,"basis":8},{"year":2000,"score":49.34,"basis":8},{"year":2001,"score":47.47,"basis":8},{"year":2002,"score":49.99,"basis":8},{"year":2003,"score":51.44,"basis":8},{"year":2004,"score":50.91,"basis":8},{"year":2005,"score":53.36,"basis":8},{"year":2006,"score":54.46,"basis":8},{"year":2007,"score":56.46,"basis":8},{"year":2008,"score":58.4,"basis":8},{"year":2009,"score":62.69,"basis":8},{"year":2010,"score":66.68,"basis":8},{"year":2011,"score":71.42,"basis":8},{"year":2012,"score":73.46,"basis":8},{"year":2013,"score":74.37,"basis":8},{"year":2014,"score":76.78,"basis":8},{"year":2015,"score":79.16,"basis":8},{"year":2016,"score":81.01,"basis":8},{"year":2017,"score":82.48,"basis":8},{"year":2018,"score":81.84,"basis":8},{"year":2019,"score":81.89,"basis":8},{"year":2020,"score":90.93,"basis":8},{"year":2021,"score":85.86,"basis":7},{"year":2022,"score":84.39,"basis":7},{"year":2023,"score":82.94,"basis":7},{"year":2024,"score":82.36,"basis":4},{"year":2025,"score":100.0,"basis":3}],"distress_dimensions":{"despair":[{"year":1920,"score":22.27},{"year":1921,"score":52.39},{"year":1922,"score":44.99},{"year":1923,"score":38.28},{"year":1924,"score":41.38},{"year":1925,"score":42.61},{"year":1926,"score":48.18},{"year":1927,"score":56.78},{"year":1928,"score":59.26},{"year":1929,"score":59.94},{"year":1930,"score":80.26},{"year":1931,"score":95.65},{"year":1932,"score":100.0},{"year":1933,"score":83.35},{"year":1934,"score":71.64},{"year":1935,"score":65.47},{"year":1936,"score":67.29},{"year":1937,"score":76.52},{"year":1938,"score":77.78},{"year":1939,"score":61.79},{"year":1940,"score":65.49},{"year":1941,"score":47.0},{"year":1942,"score":38.97},{"year":1943,"score":15.59},{"year":1944,"score":5.84},{"year":1945,"score":24.87},{"year":1946,"score":31.6},{"year":1947,"score":37.67},{"year":1948,"score":40.05},{"year":1949,"score":24.29},{"year":1950,"score":24.29},{"year":1951,"score":16.23},{"year":1952,"score":13.13},{"year":1953,"score":15.57},{"year":1954,"score":12.54},{"year":1955,"score":14.98},{"year":1956,"score":15.55},{"year":1957,"score":17.34},{"year":1958,"score":24.17},{"year":1959,"score":24.16},{"year":1960,"score":26.59},{"year":1961,"score":25.35},{"year":1962,"score":33.32},{"year":1963,"score":35.76},{"year":1964,"score":34.51},{"year":1965,"score":42.46},{"year":1966,"score":46.07},{"year":1967,"score":47.26},{"year":1968,"score":49.68},{"year":1969,"score":55.82},{"year":1970,"score":66.22},{"year":1971,"score":67.46},{"year":1972,"score":72.36},{"year":1973,"score":72.97},{"year":1974,"score":72.99},{"year":1975,"score":73.09},{"year":1976,"score":69.41},{"year":1977,"score":75.62},{"year":1978,"score":62.13},{"year":1979,"score":60.93},{"year":1980,"score":53.52},{"year":1981,"score":53.59},{"year":1982,"score":49.98},{"year":1983,"score":46.32},{"year":1984,"score":47.57},{"year":1985,"score":43.91},{"year":1986,"score":47.64},{"year":1987,"score":44.57},{"year":1988,"score":40.27},{"year":1989,"score":37.8},{"year":1990,"score":36.62},{"year":1991,"score":32.34},{"year":1992,"score":26.82},{"year":1993,"score":26.84},{"year":1994,"score":23.77},{"year":1995,"score":20.72},{"year":1996,"score":15.81},{"year":1997,"score":11.51},{"year":1998,"score":9.06},{"year":1999,"score":1.0},{"year":2000,"score":0.0},{"year":2001,"score":3.8},{"year":2002,"score":8.4},{"year":2003,"score":8.96},{"year":2004,"score":10.33},{"year":2005,"score":11.7},{"year":2006,"score":15.29},{"year":2007,"score":18.52},{"year":2008,"score":21.39},{"year":2009,"score":23.25},{"year":2010,"score":27.6},{"year":2011,"score":32.47},{"year":2012,"score":36.15},{"year":2013,"score":38.93},{"year":2014,"score":45.44},{"year":2015,"score":53.91},{"year":2016,"score":63.2},{"year":2017,"score":72.36},{"year":2018,"score":72.98},{"year":2019,"score":73.97},{"year":2020,"score":93.32},{"year":2021,"score":83.04},{"year":2022,"score":80.63},{"year":2023,"score":74.54}],"dysfunction":[{"year":1920,"score":98.01},{"year":1921,"score":98.51},{"year":1922,"score":99.0},{"year":1923,"score":99.5},{"year":1924,"score":100.0},{"year":1925,"score":86.71},{"year":1926,"score":73.42},{"year":1927,"score":60.13},{"year":1928,"score":46.84},{"year":1929,"score":46.84},{"year":1930,"score":46.84},{"year":1931,"score":38.64},{"year":1932,"score":36.59},{"year":1933,"score":31.14},{"year":1934,"score":26.33},{"year":1935,"score":21.51},{"year":1936,"score":18.47},{"year":1937,"score":17.67},{"year":1938,"score":15.8},{"year":1939,"score":13.92},{"year":1940,"score":13.28},{"year":1941,"score":19.19},{"year":1942,"score":23.7},{"year":1943,"score":28.22},{"year":1944,"score":34.52},{"year":1945,"score":38.49},{"year":1946,"score":39.4},{"year":1947,"score":40.32},{"year":1948,"score":44.99},{"year":1949,"score":38.2},{"year":1950,"score":29.09},{"year":1951,"score":19.98},{"year":1952,"score":11.04},{"year":1953,"score":12.23},{"year":1954,"score":15.51},{"year":1955,"score":18.78},{"year":1956,"score":20.19},{"year":1957,"score":16.86},{"year":1958,"score":5.07},{"year":1959,"score":3.25},{"year":1960,"score":0.35},{"year":1961,"score":0.0},{"year":1962,"score":0.59},{"year":1963,"score":1.19},{"year":1964,"score":1.43},{"year":1965,"score":4.74},{"year":1966,"score":7.58},{"year":1967,"score":8.09},{"year":1968,"score":9.74},{"year":1969,"score":16.0},{"year":1970,"score":21.43},{"year":1971,"score":25.06},{"year":1972,"score":29.89},{"year":1973,"score":36.13},{"year":1974,"score":41.2},{"year":1975,"score":42.14},{"year":1976,"score":42.91},{"year":1977,"score":44.01},{"year":1978,"score":46.06},{"year":1979,"score":48.63},{"year":1980,"score":48.58},{"year":1981,"score":46.12},{"year":1982,"score":43.73},{"year":1983,"score":42.84},{"year":1984,"score":41.95},{"year":1985,"score":43.91},{"year":1986,"score":44.5},{"year":1987,"score":46.22},{"year":1988,"score":48.73},{"year":1989,"score":46.77},{"year":1990,"score":46.87},{"year":1991,"score":40.88},{"year":1992,"score":46.94},{"year":1993,"score":52.65},{"year":1994,"score":60.16},{"year":1995,"score":64.67},{"year":1996,"score":65.64},{"year":1997,"score":65.09},{"year":1998,"score":62.31},{"year":1999,"score":59.32},{"year":2000,"score":55.99},{"year":2001,"score":47.47},{"year":2002,"score":47.15},{"year":2003,"score":46.05},{"year":2004,"score":43.66},{"year":2005,"score":47.37},{"year":2006,"score":47.01},{"year":2007,"score":48.71},{"year":2008,"score":48.75},{"year":2009,"score":51.6},{"year":2010,"score":55.08},{"year":2011,"score":60.43},{"year":2012,"score":62.52},{"year":2013,"score":61.29},{"year":2014,"score":62.06},{"year":2015,"score":61.89},{"year":2016,"score":61.1},{"year":2017,"score":57.54},{"year":2018,"score":54.34},{"year":2019,"score":51.14},{"year":2020,"score":45.23},{"year":2021,"score":48.13},{"year":2022,"score":50.66},{"year":2023,"score":53.2},{"year":2024,"score":56.18},{"year":2025,"score":84.74}],"withdrawal":[{"year":1920,"score":41.14},{"year":1921,"score":53.3},{"year":1922,"score":57.04},{"year":1923,"score":50.49},{"year":1924,"score":56.1},{"year":1925,"score":57.04},{"year":1926,"score":57.97},{"year":1927,"score":58.91},{"year":1928,"score":61.71},{"year":1929,"score":58.91},{"year":1930,"score":67.32},{"year":1931,"score":72.93},{"year":1932,"score":79.48},{"year":1933,"score":72.0},{"year":1934,"score":57.04},{"year":1935,"score":56.1},{"year":1936,"score":53.3},{"year":1937,"score":47.69},{"year":1938,"score":57.04},{"year":1939,"score":53.3},{"year":1940,"score":40.21},{"year":1941,"score":34.6},{"year":1942,"score":29.92},{"year":1943,"score":43.95},{"year":1944,"score":51.43},{"year":1945,"score":39.27},{"year":1946,"score":0.0},{"year":1947,"score":23.38},{"year":1948,"score":41.78},{"year":1949,"score":50.2},{"year":1950,"score":48.41},{"year":1951,"score":50.58},{"year":1952,"score":51.81},{"year":1953,"score":51.45},{"year":1954,"score":54.53},{"year":1955,"score":54.06},{"year":1956,"score":53.4},{"year":1957,"score":56.48},{"year":1958,"score":58.82},{"year":1959,"score":58.91},{"year":1960,"score":58.91},{"year":1961,"score":59.19},{"year":1962,"score":59.46},{"year":1963,"score":58.06},{"year":1964,"score":57.12},{"year":1965,"score":56.0},{"year":1966,"score":55.34},{"year":1967,"score":54.41},{"year":1968,"score":51.96},{"year":1969,"score":51.58},{"year":1970,"score":52.14},{"year":1971,"score":53.24},{"year":1972,"score":52.95},{"year":1973,"score":53.69},{"year":1974,"score":55.65},{"year":1975,"score":59.09},{"year":1976,"score":60.12},{"year":1977,"score":60.12},{"year":1978,"score":57.97},{"year":1979,"score":57.22},{"year":1980,"score":56.57},{"year":1981,"score":57.12},{"year":1982,"score":57.12},{"year":1983,"score":58.42},{"year":1984,"score":58.14},{"year":1985,"score":60.01},{"year":1986,"score":60.76},{"year":1987,"score":61.5},{"year":1988,"score":62.24},{"year":1989,"score":62.43},{"year":1990,"score":62.8},{"year":1991,"score":65.5},{"year":1992,"score":66.24},{"year":1993,"score":68.75},{"year":1994,"score":70.78},{"year":1995,"score":71.99},{"year":1996,"score":71.9},{"year":1997,"score":71.44},{"year":1998,"score":73.77},{"year":1999,"score":73.12},{"year":2000,"score":75.26},{"year":2001,"score":76.09},{"year":2002,"score":77.86},{"year":2003,"score":80.37},{"year":2004,"score":80.45},{"year":2005,"score":81.11},{"year":2006,"score":81.3},{"year":2007,"score":81.68},{"year":2008,"score":83.17},{"year":2009,"score":86.79},{"year":2010,"score":88.45},{"year":2011,"score":89.84},{"year":2012,"score":89.84},{"year":2013,"score":90.67},{"year":2014,"score":90.75},{"year":2015,"score":90.48},{"year":2016,"score":89.46},{"year":2017,"score":89.65},{"year":2018,"score":90.41},{"year":2019,"score":92.0},{"year":2020,"score":100.0},{"year":2021,"score":95.52},{"year":2022,"score":92.92},{"year":2023,"score":92.0},{"year":2024,"score":86.59},{"year":2025,"score":86.03}]},"distress_dim_meta":{"despair":{"name":"Deaths of Despair","color":"#B71C1C","question":"Are people dying from hopelessness?","current_score":74.54,"current_year":2023},"dysfunction":{"name":"Democratic Dysfunction","color":"#E65100","question":"Is democracy functioning?","current_score":84.74,"current_year":2025},"withdrawal":{"name":"Social Withdrawal","color":"#4A148C","question":"Are people staying connected?","current_score":86.03,"current_year":2025}},"distress_meta":{"indicator_count":8,"dimensions":{"despair":{"name":"Deaths of Despair","indicators":["Suicide rate (1920-2023)","Cirrhosis mortality (1910-2023)","Drug overdose mortality (1999-2020)"]},"dysfunction":{"name":"Democratic Dysfunction","indicators":["Congressional polarization (1931-2025)","Voter turnout (1920-2024)","Institutional trust (1958-2025)"]},"withdrawal":{"name":"Social Withdrawal","indicators":["Marriage rate (1920-2023)","Prime-age male LFPR (1948-2025)"]}},"method":"Each indicator z-scored against its own distribution, direction-flipped so higher = more distress. Equal-weighted within and across dimensions.","citations":["Case & Deaton (2015, 2020)","McCarty, Poole & Rosenthal (2006)","Putnam (2000)"]},"causes_overlay":[{"year":1939,"score":22.2},{"year":1940,"score":21.17},{"year":1941,"score":15.06},{"year":1942,"score":9.52},{"year":1943,"score":0.0},{"year":1944,"score":0.25},{"year":1945,"score":8.61},{"year":1946,"score":17.46},{"year":1947,"score":12.56},{"year":1948,"score":14.19},{"year":1949,"score":18.97},{"year":1950,"score":17.51},{"year":1951,"score":16.15},{"year":1952,"score":17.62},{"year":1953,"score":17.36},{"year":1954,"score":20.85},{"year":1955,"score":20.83},{"year":1956,"score":22.33},{"year":1957,"score":23.32},{"year":1958,"score":26.51},{"year":1959,"score":26.15},{"year":1960,"score":28.12},{"year":1961,"score":29.6},{"year":1962,"score":28.72},{"year":1963,"score":28.3},{"year":1964,"score":29.41},{"year":1965,"score":29.01},{"year":1966,"score":28.27},{"year":1967,"score":30.52},{"year":1968,"score":31.61},{"year":1969,"score":34.2},{"year":1970,"score":37.06},{"year":1971,"score":38.89},{"year":1972,"score":39.05},{"year":1973,"score":38.13},{"year":1974,"score":41.09},{"year":1975,"score":44.88},{"year":1976,"score":48.44},{"year":1977,"score":52.02},{"year":1978,"score":54.03},{"year":1979,"score":54.63},{"year":1980,"score":53.18},{"year":1981,"score":51.95},{"year":1982,"score":55.7},{"year":1983,"score":56.57},{"year":1984,"score":55.5},{"year":1985,"score":51.86},{"year":1986,"score":49.08},{"year":1987,"score":46.07},{"year":1988,"score":44.61},{"year":1989,"score":46.58},{"year":1990,"score":48.92},{"year":1991,"score":51.85},{"year":1992,"score":55.36},{"year":1993,"score":54.43},{"year":1994,"score":54.56},{"year":1995,"score":56.08},{"year":1996,"score":57.65},{"year":1997,"score":56.85},{"year":1998,"score":57.7},{"year":1999,"score":57.88},{"year":2000,"score":61.41},{"year":2001,"score":63.27},{"year":2002,"score":66.06},{"year":2003,"score":68.36},{"year":2004,"score":66.3},{"year":2005,"score":66.81},{"year":2006,"score":68.77},{"year":2007,"score":63.73},{"year":2008,"score":59.55},{"year":2009,"score":66.24},{"year":2010,"score":67.63},{"year":2011,"score":69.09},{"year":2012,"score":73.34},{"year":2013,"score":76.48},{"year":2014,"score":81.01},{"year":2015,"score":85.31},{"year":2016,"score":88.48},{"year":2017,"score":89.56},{"year":2018,"score":92.03},{"year":2019,"score":94.01},{"year":2020,"score":97.6},{"year":2021,"score":99.23},{"year":2022,"score":100.0},{"year":2023,"score":91.66},{"year":2024,"score":93.23},{"year":2025,"score":92.91}],"causes_dimensions":{"erosion":[{"year":1939,"score":23.9},{"year":1940,"score":22.78},{"year":1941,"score":16.21},{"year":1942,"score":10.25},{"year":1943,"score":0.0},{"year":1944,"score":0.27},{"year":1945,"score":9.26},{"year":1946,"score":18.8},{"year":1947,"score":18.28},{"year":1948,"score":20.45},{"year":1949,"score":25.72},{"year":1950,"score":23.52},{"year":1951,"score":21.86},{"year":1952,"score":22.46},{"year":1953,"score":19.78},{"year":1954,"score":24.84},{"year":1955,"score":24.73},{"year":1956,"score":25.97},{"year":1957,"score":27.28},{"year":1958,"score":31.75},{"year":1959,"score":31.03},{"year":1960,"score":31.98},{"year":1961,"score":34.3},{"year":1962,"score":33.96},{"year":1963,"score":34.99},{"year":1964,"score":36.09},{"year":1965,"score":35.8},{"year":1966,"score":34.73},{"year":1967,"score":36.31},{"year":1968,"score":37.57},{"year":1969,"score":39.02},{"year":1970,"score":43.07},{"year":1971,"score":46.64},{"year":1972,"score":47.08},{"year":1973,"score":46.32},{"year":1974,"score":48.16},{"year":1975,"score":53.79},{"year":1976,"score":53.4},{"year":1977,"score":53.59},{"year":1978,"score":54.24},{"year":1979,"score":54.94},{"year":1980,"score":58.0},{"year":1981,"score":58.94},{"year":1982,"score":62.47},{"year":1983,"score":64.08},{"year":1984,"score":63.83},{"year":1985,"score":55.28},{"year":1986,"score":49.0},{"year":1987,"score":45.04},{"year":1988,"score":43.16},{"year":1989,"score":43.3},{"year":1990,"score":46.58},{"year":1991,"score":49.49},{"year":1992,"score":52.35},{"year":1993,"score":55.24},{"year":1994,"score":57.82},{"year":1995,"score":60.58},{"year":1996,"score":63.06},{"year":1997,"score":65.3},{"year":1998,"score":67.41},{"year":1999,"score":69.51},{"year":2000,"score":71.03},{"year":2001,"score":73.23},{"year":2002,"score":75.54},{"year":2003,"score":77.14},{"year":2004,"score":78.32},{"year":2005,"score":79.38},{"year":2006,"score":80.23},{"year":2007,"score":81.35},{"year":2008,"score":82.49},{"year":2009,"score":84.72},{"year":2010,"score":86.27},{"year":2011,"score":87.37},{"year":2012,"score":88.34},{"year":2013,"score":89.51},{"year":2014,"score":90.65},{"year":2015,"score":91.92},{"year":2016,"score":93.19},{"year":2017,"score":94.25},{"year":2018,"score":95.11},{"year":2019,"score":96.0},{"year":2020,"score":96.7},{"year":2021,"score":97.37},{"year":2022,"score":98.05},{"year":2023,"score":98.69},{"year":2024,"score":99.31},{"year":2025,"score":100.0}],"financialization":[{"year":1947,"score":0.0},{"year":1948,"score":1.24},{"year":1949,"score":5.87},{"year":1950,"score":4.99},{"year":1951,"score":3.84},{"year":1952,"score":6.2},{"year":1953,"score":8.15},{"year":1954,"score":10.41},{"year":1955,"score":10.47},{"year":1956,"score":12.3},{"year":1957,"score":13.07},{"year":1958,"score":15.28},{"year":1959,"score":15.22},{"year":1960,"score":18.25},{"year":1961,"score":19.07},{"year":1962,"score":17.62},{"year":1963,"score":15.85},{"year":1964,"score":17.04},{"year":1965,"score":16.51},{"year":1966,"score":16.02},{"year":1967,"score":19.03},{"year":1968,"score":20.03},{"year":1969,"score":23.84},{"year":1970,"score":25.78},{"year":1971,"score":26.12},{"year":1972,"score":26.03},{"year":1973,"score":24.91},{"year":1974,"score":29.09},{"year":1975,"score":31.42},{"year":1976,"score":38.84},{"year":1977,"score":45.77},{"year":1978,"score":49.15},{"year":1979,"score":49.7},{"year":1980,"score":44.0},{"year":1981,"score":40.7},{"year":1982,"score":44.89},{"year":1983,"score":45.12},{"year":1984,"score":43.23},{"year":1985,"score":43.89},{"year":1986,"score":44.16},{"year":1987,"score":41.84},{"year":1988,"score":40.68},{"year":1989,"score":44.45},{"year":1990,"score":46.08},{"year":1991,"score":49.21},{"year":1992,"score":53.54},{"year":1993,"score":49.02},{"year":1994,"score":46.92},{"year":1995,"score":47.37},{"year":1996,"score":48.21},{"year":1997,"score":44.57},{"year":1998,"score":44.3},{"year":1999,"score":42.72},{"year":2000,"score":48.33},{"year":2001,"score":49.99},{"year":2002,"score":53.4},{"year":2003,"score":56.47},{"year":2004,"score":51.31},{"year":2005,"score":51.34},{"year":2006,"score":54.44},{"year":2007,"score":43.42},{"year":2008,"score":34.07},{"year":2009,"score":45.28},{"year":2010,"score":46.63},{"year":2011,"score":48.5},{"year":2012,"score":56.05},{"year":2013,"score":61.2},{"year":2014,"score":69.13},{"year":2015,"score":76.49},{"year":2016,"score":81.6},{"year":2017,"score":82.79},{"year":2018,"score":86.88},{"year":2019,"score":89.99},{"year":2020,"score":96.49},{"year":2021,"score":99.09},{"year":2022,"score":100.0},{"year":2023,"score":82.86},{"year":2024,"score":85.41}]},"causes_dim_meta":{"erosion":{"name":"Structural Erosion","color":"#795548","question":"Is the productive economy hollowing out?","current_score":100.0,"current_year":2025},"financialization":{"name":"Financialization","color":"#FF6F00","question":"Is finance extracting from the real economy?","current_score":85.41,"current_year":2024}},"causes_meta":{"indicator_count":4,"dimensions":{"erosion":{"name":"Structural Erosion","indicators":["Manufacturing employment share (1939-present)","FDIC bank institution count (1984-present)"]},"financialization":{"name":"Financialization","indicators":["Financial sector GVA/GDP (1929-present)","DB pension participants (1975-2022)"]}},"method":"Each indicator z-scored against its own distribution, direction-flipped so higher = more cause pressure. Equal-weighted.","citations":["Acemoglu & Restrepo (2020)","Lazonick (2014)","Moretti (2012)"]},"labor_share":[{"year":1947,"score":98.88,"raw":115.31},{"year":1948,"score":94.77,"raw":114.52},{"year":1949,"score":88.65,"raw":113.34},{"year":1950,"score":78.32,"raw":111.36},{"year":1951,"score":75.14,"raw":110.75},{"year":1952,"score":83.52,"raw":112.36},{"year":1953,"score":90.11,"raw":113.63},{"year":1954,"score":91.79,"raw":113.95},{"year":1955,"score":77.94,"raw":111.28},{"year":1956,"score":95.72,"raw":114.7},{"year":1957,"score":95.44,"raw":114.65},{"year":1958,"score":96.4,"raw":114.83},{"year":1959,"score":88.8,"raw":113.37},{"year":1960,"score":100.0,"raw":115.53},{"year":1961,"score":95.73,"raw":114.71},{"year":1962,"score":87.35,"raw":113.09},{"year":1963,"score":82.76,"raw":112.21},{"year":1964,"score":76.51,"raw":111.01},{"year":1965,"score":69.98,"raw":109.75},{"year":1966,"score":69.67,"raw":109.69},{"year":1967,"score":73.94,"raw":110.52},{"year":1968,"score":74.09,"raw":110.54},{"year":1969,"score":86.01,"raw":112.84},{"year":1970,"score":91.83,"raw":113.96},{"year":1971,"score":79.37,"raw":111.56},{"year":1972,"score":78.73,"raw":111.44},{"year":1973,"score":83.49,"raw":112.35},{"year":1974,"score":88.4,"raw":113.3},{"year":1975,"score":71.98,"raw":110.14},{"year":1976,"score":64.79,"raw":108.75},{"year":1977,"score":65.54,"raw":108.9},{"year":1978,"score":68.61,"raw":109.49},{"year":1979,"score":75.67,"raw":110.85},{"year":1980,"score":82.38,"raw":112.14},{"year":1981,"score":74.01,"raw":110.53},{"year":1982,"score":84.93,"raw":112.63},{"year":1983,"score":67.38,"raw":109.25},{"year":1984,"score":63.05,"raw":108.42},{"year":1985,"score":63.2,"raw":108.45},{"year":1986,"score":70.33,"raw":109.82},{"year":1987,"score":77.82,"raw":111.26},{"year":1988,"score":79.94,"raw":111.67},{"year":1989,"score":70.63,"raw":109.88},{"year":1990,"score":75.02,"raw":110.72},{"year":1991,"score":74.75,"raw":110.67},{"year":1992,"score":74.73,"raw":110.67},{"year":1993,"score":67.81,"raw":109.33},{"year":1994,"score":59.07,"raw":107.66},{"year":1995,"score":56.9,"raw":107.24},{"year":1996,"score":56.59,"raw":107.18},{"year":1997,"score":57.59,"raw":107.37},{"year":1998,"score":68.67,"raw":109.5},{"year":1999,"score":68.67,"raw":109.5},{"year":2000,"score":79.68,"raw":111.62},{"year":2001,"score":80.22,"raw":111.72},{"year":2002,"score":64.43,"raw":108.69},{"year":2003,"score":57.02,"raw":107.26},{"year":2004,"score":52.59,"raw":106.41},{"year":2005,"score":42.27,"raw":104.42},{"year":2006,"score":41.78,"raw":104.33},{"year":2007,"score":44.56,"raw":104.86},{"year":2008,"score":45.83,"raw":105.11},{"year":2009,"score":29.7,"raw":102.0},{"year":2010,"score":16.68,"raw":99.5},{"year":2011,"score":17.83,"raw":99.72},{"year":2012,"score":16.44,"raw":99.45},{"year":2013,"score":12.2,"raw":98.64},{"year":2014,"score":12.65,"raw":98.73},{"year":2015,"score":18.08,"raw":99.77},{"year":2016,"score":16.61,"raw":99.49},{"year":2017,"score":19.29,"raw":100.0},{"year":2018,"score":18.42,"raw":99.84},{"year":2019,"score":19.31,"raw":100.01},{"year":2020,"score":31.18,"raw":102.29},{"year":2021,"score":21.02,"raw":100.33},{"year":2022,"score":8.47,"raw":97.92},{"year":2023,"score":0.73,"raw":96.43},{"year":2024,"score":2.47,"raw":96.77},{"year":2025,"score":0.0,"raw":96.29}],"core_dims":["ownership","agency","resilience"],"companion_dims":["entrapment","rootedness"],"updated":"2026-03-06","indicator_count":22,"dimension_count":3};
+
+  var CORE_DIMS = ['ownership', 'agency', 'resilience'];
+  var COMPANION_DIMS = ['entrapment', 'rootedness'];
+  var DIM_ORDER = CORE_DIMS.concat(COMPANION_DIMS);
+  var COMPOSITE_COLOR = '#BBBBBB';
+  var ACCENT = '#5B8FA3';
+  var isEmbed = window.location.search.indexOf('embed=true') !== -1;
+
+  var activeDim = 'ownership';
+  var activeRange = 'all';
+
+  // Inflection points for hero annotations
+  var INFLECTIONS = [
+    {year: 1944, label: 'Peak', align: 'right'},
+    {year: 1973, label: 'Structural shift', align: 'left'},
+    {year: 2008, label: 'Financial crisis', align: 'left'},
+    {year: 2021, label: 'Historic low', align: 'right'}
+  ];
+
+  // Historical eras (light background bands)
+  var ERAS = [
+    {start: 1930, end: 1945, label: 'Belonging\nPeak', color: 'rgba(91,143,163,0.08)'},
+    {start: 1945, end: 1968, label: 'Embedded\nEconomy', color: 'rgba(76,175,80,0.07)'},
+    {start: 1969, end: 1980, label: 'Unraveling', color: 'rgba(255,193,7,0.07)'},
+    {start: 1981, end: 2008, label: 'Extraction', color: 'rgba(244,67,54,0.06)'},
+    {start: 2008, end: 2026, label: 'Fracture', color: 'rgba(156,39,176,0.07)'}
+  ];
+
+  // Event markers (darker shaded bands)
+  var EVENTS = [
+    {start: 1929, end: 1933, label: 'Depression', color: 'rgba(120,120,120,0.12)'},
+    {start: 1941, end: 1945, label: 'WWII', color: 'rgba(33,150,243,0.10)'},
+    {start: 1973, end: 1975, label: 'Oil Shock', color: 'rgba(120,120,120,0.12)'},
+    {start: 2001, end: 2002, label: 'Dotcom', color: 'rgba(120,120,120,0.12)'},
+    {start: 2007, end: 2009, label: 'GFC', color: 'rgba(120,120,120,0.12)'},
+    {start: 2020, end: 2021, label: 'COVID', color: 'rgba(120,120,120,0.12)'}
+  ];
+
+  function escHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function ma3(data) {
+    return data.map(function(d, i) {
+      var lo = Math.max(0, i - 1);
+      var hi = Math.min(data.length - 1, i + 1);
+      var sum = 0, count = 0;
+      for (var j = lo; j <= hi; j++) { sum += data[j].score; count++; }
+      return { year: d.year, score: sum / count };
+    });
+  }
+
+  function drawHistoricalOverlays(svg, x, y, ih, iw, startYr, endYr, showLabels) {
+    // Layer 1: Era bands (light background)
+    ERAS.forEach(function(era) {
+      var eStart = Math.max(era.start, startYr);
+      var eEnd = Math.min(era.end, endYr);
+      if (eStart >= eEnd) return;
+      svg.append('rect')
+        .attr('x', x(eStart)).attr('y', 0)
+        .attr('width', x(eEnd) - x(eStart)).attr('height', ih)
+        .attr('fill', era.color);
+      if (showLabels && (eEnd - eStart) > 6) {
+        var labelX = x((eStart + eEnd) / 2);
+        var lines = era.label.toUpperCase().split('\n');
+        var lineHeight = 10;
+        var totalHeight = lines.length * lineHeight + 4;
+        // Measure widest line for background pill
+        var maxW = 0;
+        lines.forEach(function(ln) {
+          var tmp = svg.append('text')
+            .attr('font-family', "'Montserrat', sans-serif")
+            .attr('font-size', '8px').attr('font-weight', '700').text(ln);
+          var w2 = tmp.node().getBBox().width;
+          if (w2 > maxW) maxW = w2;
+          tmp.remove();
+        });
+        svg.append('rect')
+          .attr('x', labelX - maxW / 2 - 4).attr('y', 1)
+          .attr('width', maxW + 8).attr('height', totalHeight)
+          .attr('rx', 3).attr('ry', 3)
+          .attr('fill', 'rgba(255,255,255,0.7)');
+        lines.forEach(function(ln, idx) {
+          svg.append('text')
+            .attr('x', labelX).attr('y', 10 + idx * lineHeight)
+            .attr('text-anchor', 'middle')
+            .attr('fill', '#777777')
+            .attr('font-family', "'Montserrat', sans-serif")
+            .attr('font-size', '8px')
+            .attr('font-weight', '700')
+            .attr('letter-spacing', '0.5px')
+            .text(ln);
+        });
+      }
+    });
+
+    // Layer 2: Event markers (darker bands)
+    EVENTS.forEach(function(ev) {
+      var eStart = Math.max(ev.start, startYr);
+      var eEnd = Math.min(ev.end, endYr);
+      if (eStart >= eEnd) return;
+      // Ensure minimum visible width
+      var xStart = x(eStart);
+      var xEnd = x(eEnd);
+      if (xEnd - xStart < 3) xEnd = xStart + 3;
+      svg.append('rect')
+        .attr('x', xStart).attr('y', 0)
+        .attr('width', xEnd - xStart).attr('height', ih)
+        .attr('fill', ev.color);
+      if (showLabels && (xEnd - xStart) > 14) {
+        svg.append('text')
+          .attr('x', (xStart + xEnd) / 2).attr('y', ih - 4)
+          .attr('text-anchor', 'middle')
+          .attr('fill', '#999999')
+          .attr('font-family', "'Open Sans', sans-serif")
+          .attr('font-size', '7px')
+          .attr('font-style', 'italic')
+          .text(ev.label);
+      }
+    });
+  }
+
+  function fmtScore(s, dim) {
+    return s.toFixed(1);
+  }
+
+  function getStartYear() {
+    var now = DATA.current_composite.year;
+    if (activeRange === '10y') return now - 10;
+    if (activeRange === '25y') return now - 25;
+    if (activeRange === '50y') return now - 50;
+    return 1930;
+  }
+
+  function getEndYear() {
+    return DATA.current_composite.year + 2;
+  }
+
+  // ── Render ───────────────────────────────────────────────────────
+  function render() {
+    var w = document.getElementById('widget');
+    var comp = DATA.current_composite;
+    var compData = DATA.composite;
+    var prev5 = compData.filter(function(d) { return d.year === comp.year - 5; })[0];
+    var delta = prev5 ? comp.score - prev5.score : 0;
+    var dirArrow = delta >= 0 ? '\u2191' : '\u2193';
+
+    var html = '';
+
+    // Header
+    html += '<div class="header' + (isEmbed ? ' embed-hidden' : '') + '">';
+    html += '  <div class="brand">American Dreaming</div>';
+    html += '  <div class="title">The Belonging Index</div>';
+    html += '  <div class="tagline">Five dimensions of American civic belonging, 1930\u2013present</div>';
+    html += '</div>';
+
+    // Hero
+    html += '<div class="hero">';
+    html += '  <div class="hero-label">Composite Belonging Score</div>';
+    html += '  <div class="hero-score">' + comp.score.toFixed(1);
+    html += '    <span class="direction">' + dirArrow + ' ' + Math.abs(delta).toFixed(1) + '</span>';
+    html += '  </div>';
+    html += '  <div class="hero-subtext">';
+    html += comp.year + ' annual composite \u00b7 ';
+    if (delta >= 0) {
+      html += 'Up ' + Math.abs(delta).toFixed(1) + ' from ' + (comp.year - 5);
+    } else {
+      html += 'Down ' + Math.abs(delta).toFixed(1) + ' from ' + (comp.year - 5);
+    }
+    html += '  </div>';
+    html += '  <div class="hero-chart" id="hero-chart"></div>';
+    html += '  <div class="hero-legend">';
+    html += '    <div class="hero-legend-item"><span class="legend-line" style="border-color:#5B8FA3"></span> Belonging</div>';
+    html += '    <div class="hero-legend-item"><span class="legend-line-dashed" style="border-color:#E57373"></span> Distress (8 indicators)</div>';
+    html += '    <div class="hero-legend-item"><span class="legend-line-dotted" style="border-color:#FF6F00"></span> Causes (4 indicators)</div>';
+    html += '  </div>';
+    html += '</div>';
+
+    // Time range selector
+    html += '<div class="range-bar" id="range-bar">';
+    ['10y','25y','50y','all'].forEach(function(r) {
+      var label = r === 'all' ? 'All' : r.toUpperCase();
+      html += '<button class="range-btn' + (r === activeRange ? ' active' : '') + '" data-range="' + r + '">' + label + '</button>';
+    });
+    html += '</div>';
+
+    // Toggle bar — belonging + distress dimensions
+    html += '<div class="toggle-bar" id="toggle-bar">';
+    html += '<span class="toggle-group-label" style="color: #5B8FA3">Belonging</span>';
+    CORE_DIMS.forEach(function(dimId) {
+      var meta = DATA.dim_meta[dimId];
+      html += '<button class="toggle-btn' + (dimId === activeDim ? ' active' : '') + '" ';
+      html += 'data-dim="' + dimId + '" style="--dim-color: ' + meta.color + '">';
+      html += '<span class="btn-label">' + escHtml(meta.name) + '</span>';
+      html += '<span class="btn-score" style="color: ' + (dimId === activeDim ? meta.color : '#999999') + '">' + fmtScore(meta.current_score, dimId) + '</span>';
+      html += '</button>';
+    });
+    html += '<span class="toggle-divider"></span>';
+    html += '<span class="toggle-group-label" style="color: #E57373">Distress</span>';
+    ['despair', 'dysfunction', 'withdrawal'].forEach(function(dimId) {
+      var meta = DATA.distress_dim_meta[dimId];
+      html += '<button class="toggle-btn' + (dimId === activeDim ? ' active' : '') + '" ';
+      html += 'data-dim="' + dimId + '" style="--dim-color: ' + meta.color + '">';
+      html += '<span class="btn-label">' + escHtml(meta.name) + '</span>';
+      html += '<span class="btn-score" style="color: ' + (dimId === activeDim ? meta.color : '#999999') + '">' + meta.current_score.toFixed(1) + '</span>';
+      html += '</button>';
+    });
+    if (DATA.causes_dim_meta && Object.keys(DATA.causes_dim_meta).length > 0) {
+      html += '<span class="toggle-divider"></span>';
+      html += '<span class="toggle-group-label" style="color: #FF6F00">Causes</span>';
+      ['erosion', 'financialization'].forEach(function(dimId) {
+        var meta = DATA.causes_dim_meta[dimId];
+        if (!meta) return;
+        html += '<button class="toggle-btn' + (dimId === activeDim ? ' active' : '') + '" ';
+        html += 'data-dim="' + dimId + '" style="--dim-color: ' + meta.color + '">';
+        html += '<span class="btn-label">' + escHtml(meta.name) + '</span>';
+        html += '<span class="btn-score" style="color: ' + (dimId === activeDim ? meta.color : '#999999') + '">' + meta.current_score.toFixed(1) + '</span>';
+        html += '</button>';
+      });
+    }
+    html += '</div>';
+
+    // Dimension chart section
+    html += '<div class="dim-chart-section" id="dim-section">';
+    html += '  <div id="dim-header-area"></div>';
+    html += '  <div class="dim-chart" id="dim-chart"><div class="tooltip" id="tooltip"></div></div>';
+    html += '</div>';
+
+    // Drill-down section
+    html += '<div class="drilldown-section" id="drilldown-section">';
+    html += '  <div class="drilldown-label">Constituent Indicators</div>';
+    html += '  <div id="drilldown-content"></div>';
+    html += '</div>';
+
+    // Assessment
+    html += '<div class="assessment">';
+    html += '  <div class="assessment-label">Democracy Requires Belonging</div>';
+    html += '  <div class="assessment-text">';
+    html += '    The Belonging Index measures three structural conditions: do people have an economic ';
+    html += '    stake (Ownership), a collective voice (Agency), and institutional shock absorbers ';
+    html += '    (Community Resilience)? All three have collapsed from mid-century highs. ';
+    html += '    The red dashed \u201cDistress Index\u201d tracks eight outcome indicators\u2014deaths of despair, ';
+    html += '    democratic dysfunction, and social withdrawal\u2014that rise as belonging collapses. ';
+    html += '    The orange dotted \u201cCauses Index\u201d tracks the structural forces\u2014deindustrialization ';
+    html += '    and financialization\u2014that drove belonging\'s collapse. Three indices, one causal chain: ';
+    html += '    Causes \u2192 Belonging \u2192 Distress.';
+    html += '  </div>';
+    html += '</div>';
+
+    // Methodology note (expandable)
+    html += '<details class="methodology-note">';
+    html += '  <summary>Methodology &amp; Sources</summary>';
+    html += '  <div class="methodology-body">';
+    html += '    <p><strong>Belonging Index:</strong> 3 dimensions measuring structural conditions (Ownership, Agency, Community Resilience). ';
+    html += '    <strong>Distress Index:</strong> 3 dimensions measuring outcomes (Deaths of Despair, Democratic Dysfunction, Social Withdrawal). ';
+    html += '    <strong>Causes Index:</strong> 2 dimensions measuring structural drivers (Structural Erosion, Financialization). ';
+    html += '    All use equal weighting within and across dimensions.</p>';
+    html += '    <p><strong>Deaths of Despair</strong> (Case &amp; Deaton, 2015, 2020): Suicide rate (1920\u20132023), liver cirrhosis mortality (1910\u20132023), drug overdose mortality (1999\u20132020).</p>';
+    html += '    <p><strong>Democratic Dysfunction</strong> (McCarty, Poole &amp; Rosenthal, 2006; Putnam, 2000): Congressional polarization via DW-NOMINATE (1931\u20132025), presidential voter turnout (1920\u20132024), institutional trust via ANES (1958\u20132025).</p>';
+    html += '    <p><strong>Social Withdrawal</strong> (Murray, 2012; Krueger, 2017): Marriage rate decline (1920\u20132023), prime-age male labor force participation (1948\u20132025).</p>';
+    html += '    <p><strong>Structural Erosion</strong> (Acemoglu &amp; Restrepo, 2020): Manufacturing employment share (1939\u2013present), FDIC institution count (1984\u2013present).</p>';
+    html += '    <p><strong>Financialization</strong> (Lazonick, 2014): Financial sector GVA/GDP (1929\u2013present), DB pension participants (1975\u20132022).</p>';
+    html += '    <p>Each indicator is z-scored against its own historical distribution. Direction-flipped where needed. 3-year moving average applied to chart display. The composite runs through 2024, the latest year with data for all three dimensions.</p>';
+    html += '  </div>';
+    html += '</details>';
+
+    // Footer
+    html += '<div class="footer' + (isEmbed ? ' embed-hidden' : '') + '">';
+    html += '  <div class="footer-text">';
+    html += '    Updated ' + DATA.updated + ' \u00b7 ' + DATA.indicator_count + ' indicators, ';
+    html += '    ' + DATA.dimension_count + ' dimensions \u00b7 ';
+    html += '    <a href="https://americandreaming.us">American Dreaming</a> / Seam';
+    html += '  </div>';
+    html += '</div>';
+
+    w.innerHTML = html;
+
+    drawHeroChart();
+    drawDimensionChart(activeDim);
+    drawDrilldown(activeDim);
+    drawSparklines();
+
+    // Bind events
+    document.querySelectorAll('.toggle-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() { setActiveDim(this.getAttribute('data-dim')); });
+    });
+    document.querySelectorAll('.dim-card').forEach(function(card) {
+      card.addEventListener('click', function() {
+        setActiveDim(this.getAttribute('data-dim'));
+        document.getElementById('toggle-bar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+    document.querySelectorAll('.range-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() { setActiveRange(this.getAttribute('data-range')); });
+    });
+  }
+
+  function setActiveDim(dimId) {
+    activeDim = dimId;
+    document.querySelectorAll('.toggle-btn').forEach(function(btn) {
+      var btnDim = btn.getAttribute('data-dim');
+      var isDim = btnDim === dimId;
+      btn.classList.toggle('active', isDim);
+      var scoreEl = btn.querySelector('.btn-score');
+      if (scoreEl) {
+        var isD = DISTRESS_DIM_IDS.indexOf(btnDim) >= 0;
+        var isC = CAUSES_DIM_IDS.indexOf(btnDim) >= 0;
+        var meta = isC ? DATA.causes_dim_meta[btnDim] : (isD ? DATA.distress_dim_meta[btnDim] : DATA.dim_meta[btnDim]);
+        if (meta) scoreEl.style.color = isDim ? meta.color : '#999999';
+      }
+    });
+    drawDimensionChart(dimId);
+    drawDrilldown(dimId);
+  }
+
+  function setActiveRange(range) {
+    activeRange = range;
+    document.querySelectorAll('.range-btn').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-range') === range);
+    });
+    drawHeroChart();
+    drawDimensionChart(activeDim);
+    drawDrilldown(activeDim);
+    drawSparklines();
+  }
+
+  // ── Hero chart ──────────────────────────────────────────────────
+  function drawHeroChart() {
+    var container = document.getElementById('hero-chart');
+    if (!container) return;
+    container.innerHTML = '';
+    var w = container.clientWidth;
+    var h = container.clientHeight;
+    var margin = { top: 14, right: 10, bottom: 22, left: 10 };
+    var iw = w - margin.left - margin.right;
+    var ih = h - margin.top - margin.bottom;
+
+    var startYr = getStartYear();
+    var endYr = DATA.current_composite.year + 1;
+    var data = ma3(DATA.composite.filter(function(d) { return d.year >= startYr && d.year <= endYr; }));
+    if (data.length < 2) return;
+
+    var x = d3.scaleLinear().domain([startYr, endYr]).range([0, iw]);
+    var y = d3.scaleLinear().domain([0, 100]).range([ih, 0]);
+
+    var svg = d3.select(container).append('svg')
+      .attr('viewBox', '0 0 ' + w + ' ' + h)
+      .append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+    // Historical overlays (eras + events) — behind everything
+    drawHistoricalOverlays(svg, x, y, ih, iw, startYr, endYr, activeRange === 'all' || activeRange === '50y');
+
+    // 50 line
+    svg.append('line')
+      .attr('x1', 0).attr('x2', iw)
+      .attr('y1', y(50)).attr('y2', y(50))
+      .attr('stroke', '#EEEEEE').attr('stroke-width', 0.5)
+      .attr('stroke-dasharray', '4,3');
+
+    // Area
+    var area = d3.area()
+      .x(function(d) { return x(d.year); })
+      .y0(ih).y1(function(d) { return y(d.score); })
+      .curve(d3.curveMonotoneX);
+    svg.append('path').datum(data).attr('d', area)
+      .attr('fill', ACCENT).attr('opacity', 0.06);
+
+    // Line
+    var line = d3.line()
+      .x(function(d) { return x(d.year); })
+      .y(function(d) { return y(d.score); })
+      .curve(d3.curveMonotoneX);
+    svg.append('path').datum(data).attr('d', line)
+      .attr('fill', 'none').attr('stroke', ACCENT).attr('stroke-width', 2);
+
+    // Distress overlay ghost line
+    if (DATA.distress_overlay && DATA.distress_overlay.length > 1) {
+      var distressData = DATA.distress_overlay.filter(function(d) { return d.year >= startYr && d.year <= endYr; });
+      if (distressData.length > 1) {
+        var distressSmooth = ma3(distressData);
+        var distressLine = d3.line()
+          .x(function(d) { return x(d.year); })
+          .y(function(d) { return y(d.score); })
+          .curve(d3.curveMonotoneX);
+        svg.append('path').datum(distressSmooth).attr('d', distressLine)
+          .attr('fill', 'none').attr('stroke', '#E57373').attr('stroke-width', 1.5)
+          .attr('stroke-dasharray', '4,3').attr('opacity', 0.5);
+        // Label at end
+        var dLast = distressSmooth[distressSmooth.length - 1];
+        svg.append('text')
+          .attr('x', x(dLast.year) + 4).attr('y', y(dLast.score) + 3)
+          .attr('fill', '#E57373').attr('font-size', '8px').attr('opacity', 0.7)
+          .attr('font-family', "'Open Sans', sans-serif").attr('font-style', 'italic')
+          .text('Distress Index');
+      }
+    }
+
+    // Causes overlay ghost line (dotted)
+    if (DATA.causes_overlay && DATA.causes_overlay.length > 1) {
+      var causesData = DATA.causes_overlay.filter(function(d) { return d.year >= startYr && d.year <= endYr; });
+      if (causesData.length > 1) {
+        var causesSmooth = ma3(causesData);
+        var causesLine = d3.line()
+          .x(function(d) { return x(d.year); })
+          .y(function(d) { return y(d.score); })
+          .curve(d3.curveMonotoneX);
+        svg.append('path').datum(causesSmooth).attr('d', causesLine)
+          .attr('fill', 'none').attr('stroke', '#FF6F00').attr('stroke-width', 1.5)
+          .attr('stroke-dasharray', '2,3').attr('opacity', 0.5);
+        var cLast = causesSmooth[causesSmooth.length - 1];
+        svg.append('text')
+          .attr('x', x(cLast.year) + 4).attr('y', y(cLast.score) + 3)
+          .attr('fill', '#FF6F00').attr('font-size', '8px').attr('opacity', 0.7)
+          .attr('font-family', "'Open Sans', sans-serif").attr('font-style', 'italic')
+          .text('Causes Index');
+      }
+    }
+
+    // Endpoint
+    var last = data[data.length - 1];
+    svg.append('circle')
+      .attr('cx', x(last.year)).attr('cy', y(last.score))
+      .attr('r', 4).attr('fill', ACCENT);
+
+    // Inflection annotations (only for longer views)
+    if (activeRange === '50y' || activeRange === 'all') {
+      var compMap = {};
+      DATA.composite.forEach(function(d) { compMap[d.year] = d.score; });
+      INFLECTIONS.forEach(function(inf) {
+        if (inf.year < startYr || inf.year > endYr) return;
+        var sc = compMap[inf.year];
+        if (sc === undefined) return;
+        svg.append('line')
+          .attr('x1', x(inf.year)).attr('x2', x(inf.year))
+          .attr('y1', y(sc) - 8).attr('y2', y(sc) + 8)
+          .attr('stroke', '#BBBBBB').attr('stroke-width', 0.8);
+        svg.append('text')
+          .attr('x', x(inf.year) + (inf.align === 'left' ? -4 : 4))
+          .attr('y', y(sc) - 10)
+          .attr('text-anchor', inf.align === 'left' ? 'end' : 'start')
+          .attr('fill', '#999999')
+          .attr('font-family', "'Open Sans', sans-serif")
+          .attr('font-size', '8px')
+          .attr('font-style', 'italic')
+          .text(inf.label);
+      });
+    }
+
+    // X-axis labels
+    var ticks;
+    if (activeRange === '10y') ticks = [2015, 2020, 2025];
+    else if (activeRange === '25y') ticks = [2000, 2005, 2010, 2015, 2020];
+    else if (activeRange === '50y') ticks = [1975, 1985, 1995, 2005, 2015];
+    else ticks = [1930, 1950, 1970, 1990, 2010];
+    ticks.forEach(function(yr) {
+      if (yr < startYr || yr > endYr) return;
+      svg.append('text')
+        .attr('x', x(yr)).attr('y', ih + 14)
+        .attr('text-anchor', 'middle')
+        .attr('fill', '#999999')
+        .attr('font-family', "'Open Sans', sans-serif")
+        .attr('font-size', '10px')
+        .text(yr);
+    });
+  }
+
+  // ── Dimension chart ─────────────────────────────────────────────
+  var DISTRESS_DIM_IDS = ['despair', 'dysfunction', 'withdrawal'];
+  var CAUSES_DIM_IDS = ['erosion', 'financialization'];
+
+  function drawDimensionChart(dimId) {
+    var container = document.getElementById('dim-chart');
+    var headerArea = document.getElementById('dim-header-area');
+    if (!container || !headerArea) return;
+
+    var isDistress = DISTRESS_DIM_IDS.indexOf(dimId) >= 0;
+    var isCauses = CAUSES_DIM_IDS.indexOf(dimId) >= 0;
+    var meta = isCauses ? DATA.causes_dim_meta[dimId] : (isDistress ? DATA.distress_dim_meta[dimId] : DATA.dim_meta[dimId]);
+    var dimData = isCauses ? (DATA.causes_dimensions[dimId] || []) : (isDistress ? (DATA.distress_dimensions[dimId] || []) : (DATA.dimensions[dimId] || []));
+    var compData = DATA.composite;
+    var startYr = getStartYear();
+    var endYr = getEndYear();
+
+    // Update header
+    var hHtml = '<div class="dim-header">';
+    hHtml += '<div class="dim-name" style="color: ' + meta.color + '">' + escHtml(meta.name);
+    // Basis badge (belonging dims only)
+    if (!isDistress && !isCauses && dimData.length > 0) {
+      var latestDim = dimData[dimData.length - 1];
+      if (latestDim.basis !== undefined) {
+        if (latestDim.basis < 3) {
+          hHtml += ' <span class="confidence-badge confidence-low">' + latestDim.basis + ' indicator' + (latestDim.basis > 1 ? 's' : '') + '</span>';
+        } else {
+          hHtml += ' <span class="confidence-badge confidence-ok">' + latestDim.basis + ' indicators</span>';
+        }
+      }
+    }
+    hHtml += '</div>';
+    hHtml += '<div class="dim-value" style="color: ' + meta.color + '">' + fmtScore(meta.current_score, dimId) + '</div>';
+    hHtml += '</div>';
+    hHtml += '<div class="dim-question">' + escHtml(meta.question) + '</div>';
+    if (meta.caveat) { hHtml += '<div class="dim-caveat">' + escHtml(meta.caveat) + '</div>'; }
+    headerArea.innerHTML = hHtml;
+
+    var tooltip = document.getElementById('tooltip');
+    container.querySelectorAll('svg').forEach(function(s) { s.remove(); });
+
+    var w = container.clientWidth;
+    var h = container.clientHeight;
+    var margin = { top: 12, right: 16, bottom: 28, left: 36 };
+    var iw = w - margin.left - margin.right;
+    var ih = h - margin.top - margin.bottom;
+
+    var x = d3.scaleLinear().domain([startYr, endYr]).range([0, iw]);
+    var y = d3.scaleLinear().domain([0, 100]).range([ih, 0]);
+
+    var svg = d3.select(container).append('svg')
+      .attr('viewBox', '0 0 ' + w + ' ' + h)
+      .append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+    // Historical overlays (eras + events) — behind everything
+    drawHistoricalOverlays(svg, x, y, ih, iw, startYr, endYr, true);
+
+    // Y gridlines
+    [0, 25, 50, 75, 100].forEach(function(v) {
+      svg.append('line').attr('class', 'axis-line')
+        .attr('x1', 0).attr('x2', iw).attr('y1', y(v)).attr('y2', y(v));
+      svg.append('text').attr('class', 'tick-label')
+        .attr('x', -6).attr('y', y(v) + 3).attr('text-anchor', 'end').text(v);
+    });
+
+    // 50 line
+    svg.append('line')
+      .attr('x1', 0).attr('x2', iw).attr('y1', y(50)).attr('y2', y(50))
+      .attr('stroke', '#DDDDDD').attr('stroke-width', 1).attr('stroke-dasharray', '6,3');
+
+    // X-axis
+    var xTicks;
+    if (activeRange === '10y') xTicks = [2015, 2020, 2025];
+    else if (activeRange === '25y') xTicks = [2000, 2005, 2010, 2015, 2020];
+    else if (activeRange === '50y') xTicks = [1975, 1985, 1995, 2005, 2015, 2025];
+    else xTicks = [1930, 1950, 1970, 1990, 2010];
+    xTicks.forEach(function(yr) {
+      if (yr < startYr || yr > endYr) return;
+      svg.append('text').attr('class', 'tick-label')
+        .attr('x', x(yr)).attr('y', ih + 18).attr('text-anchor', 'middle').text(yr);
+    });
+
+    // Composite ghost
+    var compFiltered = compData.filter(function(d) { return d.year >= startYr && d.year <= endYr; });
+    var compSmooth = ma3(compFiltered);
+    var compLine = d3.line().x(function(d) { return x(d.year); }).y(function(d) { return y(d.score); }).curve(d3.curveMonotoneX);
+    if (compSmooth.length > 1) {
+      svg.append('path').datum(compSmooth).attr('d', compLine).attr('class', 'line-composite');
+      var compLast = compSmooth[compSmooth.length - 1];
+      svg.append('text')
+        .attr('x', x(compLast.year) + 4).attr('y', y(compLast.score) + 3)
+        .attr('fill', COMPOSITE_COLOR).attr('font-size', '9px').attr('opacity', 0.6)
+        .attr('font-family', "'Open Sans', sans-serif").text('Composite');
+    }
+
+    // Dimension line
+    var dimFiltered = dimData.filter(function(d) { return d.year >= startYr && d.year <= endYr; });
+
+    if (dimFiltered.length > 1) {
+      var dArea = d3.area().x(function(d) { return x(d.year); }).y0(ih).y1(function(d) { return y(d.score); }).curve(d3.curveMonotoneX);
+      svg.append('path').datum(dimFiltered).attr('d', dArea).attr('class', 'area-dimension').attr('fill', meta.color);
+      var dLine = d3.line().x(function(d) { return x(d.year); }).y(function(d) { return y(d.score); }).curve(d3.curveMonotoneX);
+      svg.append('path').datum(dimFiltered).attr('d', dLine).attr('class', 'line-dimension').attr('stroke', meta.color);
+    }
+
+    // Endpoint
+    if (dimFiltered.length > 0) {
+      var last = dimFiltered[dimFiltered.length - 1];
+      svg.append('circle').attr('cx',x(last.year)).attr('cy',y(last.score)).attr('r',5).attr('fill',meta.color).attr('class','endpoint-dot');
+    }
+
+    // Annotations
+    if (dimId === 'agency') {
+      svg.append('text').attr('x', x(Math.max(startYr + 2, 2016))).attr('y', y(18))
+        .attr('fill', meta.color).attr('font-size', '11px')
+        .attr('font-family', "'Montserrat', sans-serif").attr('font-weight', '700')
+        .text('1.2 \u2014 institutional floor');
+    }
+    if (dimId === 'entrapment') {
+      svg.append('text').attr('class', 'annotation-text')
+        .attr('x', iw).attr('y', ih - 4).attr('text-anchor', 'end')
+        .attr('fill', meta.color).attr('opacity', 0.7)
+        .text('Higher = more economic freedom');
+    }
+
+    // Hover
+    var hoverLine = svg.append('line').attr('class','hover-line').attr('y1',0).attr('y2',ih).style('opacity',0);
+    var hoverDotDim = svg.append('circle').attr('r',4).attr('fill',meta.color).style('opacity',0);
+    var hoverDotComp = svg.append('circle').attr('r',3).attr('fill',COMPOSITE_COLOR).style('opacity',0);
+    var bisect = d3.bisector(function(d) { return d.year; }).left;
+
+    svg.append('rect').attr('width',iw).attr('height',ih).attr('fill','transparent')
+      .on('mousemove', function(event) {
+        var coords = d3.pointer(event);
+        var year = Math.round(x.invert(coords[0]));
+        var di = bisect(dimFiltered, year);
+        var d0 = dimFiltered[di-1], d1 = dimFiltered[di];
+        var dd = (d0 && d1) ? ((year-d0.year)>(d1.year-year)?d1:d0) : (d0||d1);
+        var ci = bisect(compSmooth, year);
+        var c0 = compSmooth[ci-1], c1 = compSmooth[ci];
+        var cd = (c0 && c1) ? ((year-c0.year)>(c1.year-year)?c1:c0) : (c0||c1);
+        if (dd) {
+          hoverLine.attr('x1',x(dd.year)).attr('x2',x(dd.year)).style('opacity',1);
+          hoverDotDim.attr('cx',x(dd.year)).attr('cy',y(dd.score)).style('opacity',1);
+          var ttH = '<div class="tt-year">'+dd.year+'</div>';
+          ttH += '<div class="tt-dim" style="color:'+meta.color+'">'+meta.name+': '+fmtScore(dd.score,dimId)+'</div>';
+          if (cd) { ttH += '<div class="tt-comp">Composite: '+cd.score.toFixed(1)+'</div>'; hoverDotComp.attr('cx',x(cd.year)).attr('cy',y(cd.score)).style('opacity',1); }
+          tooltip.innerHTML = ttH; tooltip.style.opacity = '1';
+          var tx = x(dd.year)+margin.left+12, ty = y(dd.score)+margin.top-10;
+          if (tx+130>w) tx = x(dd.year)+margin.left-140;
+          tooltip.style.left = tx+'px'; tooltip.style.top = ty+'px';
+        }
+      })
+      .on('mouseleave', function() {
+        hoverLine.style('opacity',0); hoverDotDim.style('opacity',0);
+        hoverDotComp.style('opacity',0); tooltip.style.opacity='0';
+      });
+  }
+
+  // ── Drill-down (indicator breakdown) ────────────────────────────
+  function drawDrilldown(dimId) {
+    var container = document.getElementById('drilldown-content');
+    if (!container) return;
+    container.innerHTML = '';
+
+    var isDistress = DISTRESS_DIM_IDS.indexOf(dimId) >= 0;
+    var isCauses = CAUSES_DIM_IDS.indexOf(dimId) >= 0;
+    if (isDistress) {
+      var dmeta = DATA.distress_meta.dimensions[dimId];
+      if (dmeta && dmeta.indicators) {
+        container.innerHTML = '<div style="font-size:12px;color:#666">' + dmeta.indicators.join(' \u00b7 ') + '</div>';
+      } else {
+        container.innerHTML = '<div style="font-size:12px;color:#999;font-style:italic">Composite of outcome indicators.</div>';
+      }
+      return;
+    }
+    if (isCauses) {
+      var cmeta = DATA.causes_meta.dimensions[dimId];
+      if (cmeta && cmeta.indicators) {
+        container.innerHTML = '<div style="font-size:12px;color:#666">' + cmeta.indicators.join(' \u00b7 ') + '</div>';
+      } else {
+        container.innerHTML = '<div style="font-size:12px;color:#999;font-style:italic">Composite of structural cause indicators.</div>';
+      }
+      return;
+    }
+
+    var indicators = DATA.indicators ? DATA.indicators[dimId] : null;
+    if (!indicators || indicators.length === 0) {
+      container.innerHTML = '<div style="font-size:12px;color:#999;font-style:italic">No indicator data available for this dimension.</div>';
+      return;
+    }
+
+    var meta = DATA.dim_meta[dimId];
+    var startYr = getStartYear();
+    var endYr = getEndYear();
+    var baseColor = meta.color;
+    var currentYear = DATA.current_composite.year;
+
+    indicators.forEach(function(ind, idx) {
+      var row = document.createElement('div');
+      row.className = 'indicator-row';
+
+      var isDeadEnded = ind.current_year < currentYear - 2;
+      if (isDeadEnded) { row.classList.add('dead-ended'); }
+
+      var dot = document.createElement('div');
+      dot.className = 'indicator-dot';
+      dot.style.background = baseColor;
+      dot.style.opacity = isDeadEnded ? 0.3 : (1 - (idx * 0.08));
+      row.appendChild(dot);
+
+      var name = document.createElement('div');
+      name.className = 'indicator-name';
+      name.innerHTML = escHtml(ind.name);
+      if (isDeadEnded) { name.innerHTML += ' <span class="indicator-end-label">ends ' + ind.current_year + '</span>'; }
+      row.appendChild(name);
+
+      var sparkDiv = document.createElement('div');
+      sparkDiv.className = 'indicator-spark';
+      sparkDiv.id = 'ind-spark-' + dimId + '-' + idx;
+      row.appendChild(sparkDiv);
+
+      var score = document.createElement('div');
+      score.className = 'indicator-score';
+      score.style.color = isDeadEnded ? '#999999' : baseColor;
+      score.textContent = ind.current_score.toFixed(1);
+      row.appendChild(score);
+
+      container.appendChild(row);
+    });
+
+    // Draw mini sparklines
+    indicators.forEach(function(ind, idx) {
+      var sparkContainer = document.getElementById('ind-spark-' + dimId + '-' + idx);
+      if (!sparkContainer) return;
+      var filtered = ind.data.filter(function(d) { return d.year >= startYr && d.year <= endYr; });
+      if (filtered.length < 2) return;
+
+      var sw = sparkContainer.clientWidth;
+      var sh = 24;
+      var sx = d3.scaleLinear().domain([startYr, endYr]).range([2, sw - 2]);
+      var sy = d3.scaleLinear().domain([0, 100]).range([sh - 2, 2]);
+
+      var svg = d3.select(sparkContainer).append('svg').attr('viewBox', '0 0 ' + sw + ' ' + sh);
+      var line = d3.line().x(function(d) { return sx(d.year); }).y(function(d) { return sy(d.score); }).curve(d3.curveMonotoneX);
+      svg.append('path').datum(filtered).attr('d', line)
+        .attr('fill', 'none').attr('stroke', baseColor)
+        .attr('stroke-width', 1.5).attr('opacity', 0.5);
+      var last = filtered[filtered.length - 1];
+      svg.append('circle').attr('cx', sx(last.year)).attr('cy', sy(last.score))
+        .attr('r', 2).attr('fill', baseColor);
+    });
+  }
+
+  // ── Sparklines (dimension cards) ────────────────────────────────
+  function drawSparklines() {
+    var startYr = getStartYear();
+    var endYr = getEndYear();
+
+    // Belonging dimension sparklines
+    CORE_DIMS.forEach(function(dimId) {
+      var container = document.getElementById('spark-' + dimId);
+      if (!container) return;
+      container.innerHTML = '';
+      var data = DATA.dimensions[dimId] || [];
+      if (data.length < 3) return;
+
+      var filtered = data.filter(function(d) { return d.year >= startYr && d.year <= endYr; });
+      if (filtered.length < 2) return;
+
+      var w = container.clientWidth;
+      var h = 30;
+      var meta = DATA.dim_meta[dimId];
+
+      var sx = d3.scaleLinear().domain([startYr, endYr]).range([2, w - 2]);
+      var sy = d3.scaleLinear().domain([0, 100]).range([h - 2, 2]);
+
+      var svg = d3.select(container).append('svg').attr('viewBox', '0 0 ' + w + ' ' + h);
+      var line = d3.line().x(function(d) { return sx(d.year); }).y(function(d) { return sy(d.score); }).curve(d3.curveMonotoneX);
+      svg.append('path').datum(filtered).attr('d', line)
+        .attr('fill', 'none').attr('stroke', meta.color).attr('stroke-width', 1.5).attr('opacity', 0.5);
+      var last = filtered[filtered.length - 1];
+      svg.append('circle').attr('cx', sx(last.year)).attr('cy', sy(last.score))
+        .attr('r', 2.5).attr('fill', meta.color);
+    });
+
+    // Distress dimension sparklines
+    ['despair', 'dysfunction', 'withdrawal'].forEach(function(dimId) {
+      var container = document.getElementById('spark-distress-' + dimId);
+      if (!container) return;
+      container.innerHTML = '';
+      var data = DATA.distress_dimensions[dimId] || [];
+      if (data.length < 3) return;
+
+      var filtered = data.filter(function(d) { return d.year >= startYr && d.year <= endYr; });
+      if (filtered.length < 2) return;
+
+      var w = container.clientWidth;
+      var h = 30;
+      var meta = DATA.distress_dim_meta[dimId];
+
+      var sx = d3.scaleLinear().domain([startYr, endYr]).range([2, w - 2]);
+      var sy = d3.scaleLinear().domain([0, 100]).range([h - 2, 2]);
+
+      var svg = d3.select(container).append('svg').attr('viewBox', '0 0 ' + w + ' ' + h);
+      var line = d3.line().x(function(d) { return sx(d.year); }).y(function(d) { return sy(d.score); }).curve(d3.curveMonotoneX);
+      svg.append('path').datum(filtered).attr('d', line)
+        .attr('fill', 'none').attr('stroke', meta.color).attr('stroke-width', 1.5).attr('opacity', 0.5);
+      var last = filtered[filtered.length - 1];
+      svg.append('circle').attr('cx', sx(last.year)).attr('cy', sy(last.score))
+        .attr('r', 2.5).attr('fill', meta.color);
+    });
+  }
+
+  render();
+})();
+
+</script>
+</body>
+</html>

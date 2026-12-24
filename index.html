@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signals — American Dreaming</title>
+  <style>
+    :root {
+      --bg: #0c0c0c;
+      --text: #d4cdc4;
+      --text-bright: #f0ebe4;
+      --text-muted: #6b6357;
+      --text-faint: #3a3632;
+      --accent: #c2704e;
+      --card-bg: #111110;
+      --card-border: #1e1d1b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", Times, serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      padding: 0 0 6rem;
+    }
+
+    .site-header {
+      padding: 2.5rem 3rem 2rem;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 3.5rem;
+    }
+
+    .site-name {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    .site-name span { color: var(--text-muted); }
+
+    .hero {
+      padding: 0 3rem 3rem;
+      max-width: 760px;
+    }
+
+    .hero h1 {
+      font-size: 2.4rem;
+      font-weight: normal;
+      color: var(--text-bright);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      font-style: italic;
+    }
+
+    .section {
+      padding: 0 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .section-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .widget-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--card-border);
+      border: 1px solid var(--card-border);
+    }
+
+    .widget-card {
+      background: var(--card-bg);
+      padding: 1.6rem 1.8rem;
+      text-decoration: none;
+      display: block;
+      transition: background 120ms ease;
+      position: relative;
+    }
+
+    .widget-card:hover { background: #161512; }
+    .widget-card:hover .widget-title { color: var(--text-bright); }
+    .widget-card:hover .arrow { opacity: 1; transform: translateX(3px); }
+
+    .widget-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.52rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .widget-title {
+      font-size: 1.05rem;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 0.5rem;
+      transition: color 120ms ease;
+    }
+
+    .widget-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      font-style: italic;
+    }
+
+    .arrow {
+      position: absolute;
+      top: 1.6rem;
+      right: 1.6rem;
+      color: var(--text-faint);
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 120ms ease, transform 120ms ease;
+      font-family: -apple-system, sans-serif;
+      font-style: normal;
+    }
+
+    .widget-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: var(--card-border);
+      border: 1px solid var(--card-border);
+    }
+
+    .widget-list .widget-card {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      padding: 1.2rem 1.8rem;
+    }
+
+    .widget-list .widget-title {
+      font-size: 0.95rem;
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    .widget-list .widget-desc {
+      font-size: 0.75rem;
+      margin-bottom: 0;
+      flex: 2;
+    }
+
+    .widget-list .arrow { top: 50%; transform: translateY(-50%); }
+    .widget-list .widget-card:hover .arrow { transform: translateY(-50%) translateX(3px); }
+
+    footer {
+      padding: 3rem 3rem 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    @media (max-width: 640px) {
+      .site-header { padding: 1.8rem 1.5rem 1.5rem; }
+      .hero { padding: 0 1.5rem 2.5rem; }
+      .hero h1 { font-size: 1.8rem; }
+      .section { padding: 0 1.5rem; }
+      .widget-grid { grid-template-columns: 1fr; }
+      .widget-list .widget-card { flex-direction: column; gap: 0.4rem; }
+      footer { padding: 2rem 1.5rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-name">American Dreaming <span>/</span> Signals</div>
+  </header>
+
+  <div class="hero">
+    <h1>Signals</h1>
+    <p>Data and analysis on belonging, displacement, and the era we are living through.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Economic &amp; Geopolitical</div>
+    <div class="widget-grid">
+      <a class="widget-card" href="widgets/casino-era.html">
+        <span class="widget-tag">Signal</span>
+        <div class="widget-title">Casino Era Monitor</div>
+        <div class="widget-desc">Geopolitical fragmentation scored across global theaters. Historical snapshot, ended December 22, 2026.</div>
+        <span class="arrow">&#8594;</span>
+      </a>
+      <a class="widget-card" href="widgets/ai-displacement.html">
+        <span class="widget-tag">Signal</span>
+        <div class="widget-title">AI Displacement Monitor</div>
+        <div class="widget-desc">Tracking whether AI disruption of knowledge work arrives on a slow or fast timeline. Historical snapshot, ended December 22, 2026.</div>
+        <span class="arrow">&#8594;</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Belonging Index</div>
+    <div class="widget-grid">
+      <a class="widget-card" href="widgets/belonging-index.html">
+        <span class="widget-tag">Index</span>
+        <div class="widget-title">The Belonging Index</div>
+        <div class="widget-desc">Composite measure of social belonging across ownership, agency, and community resilience. 1930 to 2024.</div>
+        <span class="arrow">&#8594;</span>
+      </a>
+      <a class="widget-card" href="widgets/belonging-county-map.html">
+        <span class="widget-tag">Map</span>
+        <div class="widget-title">Belonging &amp; Distress by County</div>
+        <div class="widget-desc">All 3,144 US counties. Nine indicators, quantile coloring. Where belonging is fracturing.</div>
+        <span class="arrow">&#8594;</span>
+      </a>
+      <a class="widget-card" href="widgets/belonging-state-map.html">
+        <span class="widget-tag">Map</span>
+        <div class="widget-title">Belonging by State</div>
+        <div class="widget-desc">State-level Belonging Index with timeseries. Regional patterns across the United States.</div>
+        <span class="arrow">&#8594;</span>
+      </a>
+      <a class="widget-card" href="widgets/belonging-choropleth.html">
+        <span class="widget-tag">Map</span>
+        <div class="widget-title">Upward Mobility by County</div>
+        <div class="widget-desc">County-level choropleth of upward mobility indicators across the US.</div>
+        <span class="arrow">&#8594;</span>
+      </a>
+      <a class="widget-card" href="widgets/belonging-quadrant-map.html">
+        <span class="widget-tag">Map</span>
+        <div class="widget-title">Global Belonging x Shock Absorption</div>
+        <div class="widget-desc">Countries plotted by belonging score against their capacity to absorb disruption.</div>
+        <span class="arrow">&#8594;</span>
+      </a>
+      <a class="widget-card" href="widgets/global-belonging-index.html">
+        <span class="widget-tag">Index</span>
+        <div class="widget-title">Global Belonging Index</div>
+        <div class="widget-desc">International comparison of belonging across countries. Cross-national context for the US picture.</div>
+        <span class="arrow">&#8594;</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">UBO -- Universal Basic Ownership</div>
+    <div class="widget-list">
+      <a class="widget-card" href="ubo/shared">
+        <div class="widget-title">UBO -- Shared Version</div>
+        <div class="widget-desc">Public presentation. Travels without a speaker. For senators, policy teams, and the curious.</div>
+        <span class="arrow">&#8594;</span>
+      </a>
+      <a class="widget-card" href="ubo/presented">
+        <div class="widget-title">UBO -- Presented Version</div>
+        <div class="widget-desc">Speaker-accompanied version. Designed for live delivery.</div>
+        <span class="arrow">&#8594;</span>
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    signals.americandreaming.us
+  </footer>
+
+</body>
+</html>

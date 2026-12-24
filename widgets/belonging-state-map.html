@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Belonging Index: State Map | American Dreaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Open Sans', sans-serif;
+    background: #FFFFFF;
+    color: #2D2D2D;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 48px 24px 24px;
+    border-bottom: 1px solid #E8E8E8;
+    background: #F5F5F5;
+  }
+  .header .brand {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: #999999;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: #2D2D2D;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .header .subtitle {
+    font-size: 15px;
+    color: #666666;
+    max-width: 720px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── Map section ── */
+  .map-section {
+    position: relative;
+    padding: 32px 0 16px;
+  }
+
+  .map-wrapper {
+    position: relative;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .map-wrapper svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .state-path {
+    stroke: #FFFFFF;
+    stroke-width: 1.5;
+    cursor: pointer;
+    transition: stroke-width 0.15s ease;
+  }
+  .state-path:hover, .state-path.hovered {
+    stroke-width: 2.5;
+    stroke: #333333;
+  }
+
+  /* ── Dimension selector ── */
+  .dim-selector {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 24px 24px;
+  }
+  .dim-btn {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 20px;
+    border-radius: 24px;
+    border: 2px solid #D0D0D0;
+    background: #FFFFFF;
+    color: #666666;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .dim-btn:hover {
+    border-color: #999999;
+    color: #2D2D2D;
+  }
+  .dim-btn.active {
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+
+  /* ── Legend ── */
+  .legend-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 24px 8px;
+  }
+  .legend-bar .legend-label {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    color: #999999;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .legend-bar .gradient-track {
+    width: 240px;
+    height: 12px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .legend-title {
+    text-align: center;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #2D2D2D;
+    padding-bottom: 10px;
+  }
+
+  /* ── Detail panel (tooltip) ── */
+  .detail-panel {
+    position: absolute;
+    pointer-events: none;
+    background: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    padding: 20px;
+    width: 300px;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .detail-panel.visible { opacity: 1; }
+
+  .detail-panel .state-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: #2D2D2D;
+    margin-bottom: 4px;
+  }
+  .detail-panel .composite-score {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 32px;
+    color: #5B8FA3;
+    margin-bottom: 16px;
+    line-height: 1;
+  }
+  .detail-panel .composite-label {
+    font-size: 12px;
+    color: #999999;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .dim-row {
+    margin-bottom: 10px;
+  }
+  .dim-row .dim-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 3px;
+  }
+  .dim-row .dim-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    color: #2D2D2D;
+  }
+  .dim-row .dim-score {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: #2D2D2D;
+  }
+  .dim-row .bar-track {
+    width: 100%;
+    height: 8px;
+    background: #F0F0F0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .dim-row .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+  .dim-row .raw-value {
+    font-size: 11px;
+    color: #999999;
+    margin-top: 2px;
+  }
+
+  /* ── Ranked table ── */
+  .table-section {
+    padding: 32px 0 48px;
+  }
+  .table-section h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: #2D2D2D;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table.rank-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 760px;
+  }
+  table.rank-table thead th {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #999999;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 2px solid #E0E0E0;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: color 0.15s ease;
+  }
+  table.rank-table thead th:hover {
+    color: #2D2D2D;
+  }
+  table.rank-table thead th.sorted {
+    color: #2D2D2D;
+  }
+  table.rank-table thead th .sort-arrow {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 10px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  table.rank-table thead th.sorted .sort-arrow {
+    opacity: 1;
+  }
+
+  table.rank-table tbody tr {
+    transition: background 0.1s ease;
+  }
+  table.rank-table tbody tr:hover {
+    background: #F5F5F5;
+  }
+  table.rank-table tbody td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #F0F0F0;
+    vertical-align: middle;
+  }
+  table.rank-table tbody td.rank-cell {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    color: #999999;
+    width: 50px;
+  }
+  table.rank-table tbody td.state-cell {
+    font-weight: 600;
+    color: #2D2D2D;
+  }
+  table.rank-table tbody td .cell-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  table.rank-table tbody td .cell-bar-track {
+    flex: 1;
+    height: 6px;
+    background: #F0F0F0;
+    border-radius: 3px;
+    overflow: hidden;
+    min-width: 40px;
+  }
+  table.rank-table tbody td .cell-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+  table.rank-table tbody td .cell-bar-value {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    min-width: 36px;
+    text-align: right;
+    color: #2D2D2D;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 32px 24px;
+    border-top: 1px solid #E8E8E8;
+    background: #F5F5F5;
+  }
+  .footer .credits {
+    font-size: 13px;
+    color: #999999;
+    margin-bottom: 8px;
+    line-height: 1.6;
+  }
+  .footer .brand-footer {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #BBBBBB;
+    text-transform: uppercase;
+  }
+
+  /* ── Embed mode ── */
+  body.embed .header, body.embed .footer { display: none; }
+  body.embed .container { padding: 0; }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .header h1 { font-size: 24px; }
+    .header .subtitle { font-size: 13px; }
+    .dim-btn { font-size: 11px; padding: 6px 14px; }
+    .detail-panel { width: 260px; padding: 16px; }
+    .detail-panel .composite-score { font-size: 26px; }
+    .table-section h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header" id="page-header">
+  <div class="brand">American Dreaming</div>
+  <h1>The Belonging Index: State Map</h1>
+  <p class="subtitle">
+    A composite index measuring five dimensions of belonging across all 50 states and DC.
+    Each dimension is normalized to a 0&ndash;100 percentile rank, then averaged into a single composite score.
+  </p>
+</div>
+
+<div class="container">
+
+  <!-- Dimension selector -->
+  <div class="dim-selector" id="dim-selector">
+    <button class="dim-btn active" data-dim="composite">Composite</button>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend-title" id="legend-title">Composite Belonging Score</div>
+  <div class="legend-bar">
+    <span class="legend-label">20</span>
+    <canvas class="gradient-track" id="legend-canvas" width="240" height="12"></canvas>
+    <span class="legend-label">80</span>
+  </div>
+
+  <!-- Map -->
+  <div class="map-section">
+    <div class="map-wrapper" id="map-wrapper">
+      <svg id="map-svg" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <!-- Detail panel -->
+    <div class="detail-panel" id="detail-panel"></div>
+  </div>
+
+  <!-- Ranked table -->
+  <div class="table-section">
+    <h2 id="table-title">All States Ranked by Composite Score</h2>
+    <div class="table-scroll">
+      <table class="rank-table" id="rank-table">
+        <thead>
+          <tr id="table-head"></tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer" id="page-footer">
+  <p class="credits">
+    Sources: U.S. Census Bureau (homeownership), BLS (union membership), Census ACS (migration),
+    Opportunity Atlas (mobility), AmeriCorps (volunteering)
+  </p>
+  <div class="brand-footer">American Dreaming &middot; Seam</div>
+</div>
+
+<script>
+// ── Inline data ──
+const DATA = {
+  "states": {
+    "01": {"name": "Alabama", "composite": 42.55, "dimensions": {"ownership": 83.33, "agency": 40.2, "rootedness": 71.57, "mobility": 12.75, "civic": 4.9}, "raw": {"homeownership": 72.6, "union_density": 6.6, "net_migration": 0.1646, "upward_mobility": 0.3723, "volunteering": 19.9}},
+    "02": {"name": "Alaska", "composite": 44.12, "dimensions": {"ownership": 30.39, "agency": 95.1, "rootedness": 22.55, "mobility": 0.98, "civic": 71.57}, "raw": {"homeownership": 66.2, "union_density": 17.7, "net_migration": -0.1323, "upward_mobility": 0.3435, "volunteering": 33.6}},
+    "04": {"name": "Arizona", "composite": 40.78, "dimensions": {"ownership": 51.96, "agency": 9.8, "rootedness": 77.45, "mobility": 22.55, "civic": 42.16}, "raw": {"homeownership": 69.1, "union_density": 3.7, "net_migration": 0.1841, "upward_mobility": 0.3941, "volunteering": 30.0}},
+    "05": {"name": "Arkansas", "composite": 33.53, "dimensions": {"ownership": 32.35, "agency": 6.86, "rootedness": 75.49, "mobility": 20.59, "civic": 32.35}, "raw": {"homeownership": 66.6, "union_density": 3.5, "net_migration": 0.1784, "upward_mobility": 0.3913, "volunteering": 28.2}},
+    "06": {"name": "California", "composite": 31.76, "dimensions": {"ownership": 4.9, "agency": 82.35, "rootedness": 2.94, "mobility": 51.96, "civic": 16.67}, "raw": {"homeownership": 55.3, "union_density": 14.5, "net_migration": -0.434, "upward_mobility": 0.4297, "volunteering": 24.1}},
+    "08": {"name": "Colorado", "composite": 58.24, "dimensions": {"ownership": 28.43, "agency": 46.08, "rootedness": 61.76, "mobility": 79.41, "civic": 75.49}, "raw": {"homeownership": 65.7, "union_density": 7.7, "net_migration": 0.0604, "upward_mobility": 0.4607, "volunteering": 34.7}},
+    "09": {"name": "Connecticut", "composite": 60.2, "dimensions": {"ownership": 50.0, "agency": 93.14, "rootedness": 20.59, "mobility": 50.0, "civic": 87.25}, "raw": {"homeownership": 68.8, "union_density": 16.5, "net_migration": -0.1342, "upward_mobility": 0.4273, "volunteering": 37.4}},
+    "10": {"name": "Delaware", "composite": 60.2, "dimensions": {"ownership": 95.1, "agency": 48.04, "rootedness": 85.29, "mobility": 14.71, "civic": 57.84}, "raw": {"homeownership": 75.1, "union_density": 8.5, "net_migration": 0.2503, "upward_mobility": 0.3755, "volunteering": 32.0}},
+    "11": {"name": "District of Columbia", "composite": 36.67, "dimensions": {"ownership": 0.98, "agency": 59.8, "rootedness": 36.27, "mobility": 2.94, "civic": 83.33}, "raw": {"homeownership": 40.1, "union_density": 10.6, "net_migration": -0.0676, "upward_mobility": 0.3488, "volunteering": 35.8}},
+    "12": {"name": "Florida", "composite": 38.24, "dimensions": {"ownership": 44.12, "agency": 24.51, "rootedness": 97.06, "mobility": 16.67, "civic": 8.82}, "raw": {"homeownership": 68.4, "union_density": 5.1, "net_migration": 0.3683, "upward_mobility": 0.3791, "volunteering": 20.4}},
+    "13": {"name": "Georgia", "composite": 27.84, "dimensions": {"ownership": 23.53, "agency": 12.75, "rootedness": 73.53, "mobility": 6.86, "civic": 22.55}, "raw": {"homeownership": 64.5, "union_density": 3.8, "net_migration": 0.1685, "upward_mobility": 0.3607, "volunteering": 25.6}},
+    "15": {"name": "Hawaii", "composite": 45.29, "dimensions": {"ownership": 6.86, "agency": 99.02, "rootedness": 26.47, "mobility": 57.84, "civic": 36.27}, "raw": {"homeownership": 60.3, "union_density": 26.5, "net_migration": -0.1117, "upward_mobility": 0.4356, "volunteering": 29.4}},
+    "16": {"name": "Idaho", "composite": 67.45, "dimensions": {"ownership": 77.45, "agency": 21.57, "rootedness": 83.33, "mobility": 81.37, "civic": 73.53}, "raw": {"homeownership": 71.6, "union_density": 5.0, "net_migration": 0.247, "upward_mobility": 0.4689, "volunteering": 34.4}},
+    "17": {"name": "Illinois", "composite": 45.1, "dimensions": {"ownership": 47.06, "agency": 72.55, "rootedness": 4.9, "mobility": 55.88, "civic": 45.1}, "raw": {"homeownership": 68.5, "union_density": 13.1, "net_migration": -0.3392, "upward_mobility": 0.4332, "volunteering": 30.3}},
+    "18": {"name": "Indiana", "composite": 54.9, "dimensions": {"ownership": 73.53, "agency": 55.88, "rootedness": 46.08, "mobility": 34.31, "civic": 64.71}, "raw": {"homeownership": 71.3, "union_density": 9.0, "net_migration": -0.0061, "upward_mobility": 0.412, "volunteering": 33.1}},
+    "19": {"name": "Iowa", "composite": 60.78, "dimensions": {"ownership": 79.41, "agency": 37.25, "rootedness": 18.63, "mobility": 89.22, "civic": 79.41}, "raw": {"homeownership": 71.8, "union_density": 6.4, "net_migration": -0.1393, "upward_mobility": 0.501, "volunteering": 35.5}},
+    "20": {"name": "Kansas", "composite": 55.1, "dimensions": {"ownership": 36.27, "agency": 34.31, "rootedness": 30.39, "mobility": 83.33, "civic": 91.18}, "raw": {"homeownership": 67.7, "union_density": 6.3, "net_migration": -0.091, "upward_mobility": 0.48, "volunteering": 39.6}},
+    "21": {"name": "Kentucky", "composite": 46.08, "dimensions": {"ownership": 56.86, "agency": 52.94, "rootedness": 63.73, "mobility": 26.47, "civic": 30.39}, "raw": {"homeownership": 69.5, "union_density": 8.8, "net_migration": 0.0617, "upward_mobility": 0.3964, "volunteering": 27.5}},
+    "22": {"name": "Louisiana", "composite": 21.18, "dimensions": {"ownership": 41.18, "agency": 14.71, "rootedness": 6.86, "mobility": 28.43, "civic": 14.71}, "raw": {"homeownership": 68.3, "union_density": 3.9, "net_migration": -0.3318, "upward_mobility": 0.4027, "volunteering": 23.5}},
+    "23": {"name": "Maine", "composite": 74.51, "dimensions": {"ownership": 91.18, "agency": 72.55, "rootedness": 89.22, "mobility": 42.16, "civic": 77.45}, "raw": {"homeownership": 73.8, "union_density": 13.1, "net_migration": 0.2708, "upward_mobility": 0.4178, "volunteering": 34.9}},
+    "24": {"name": "Maryland", "composite": 42.94, "dimensions": {"ownership": 47.06, "agency": 61.76, "rootedness": 12.75, "mobility": 32.35, "civic": 60.78}, "raw": {"homeownership": 68.5, "union_density": 11.4, "net_migration": -0.1731, "upward_mobility": 0.4096, "volunteering": 32.8}},
+    "25": {"name": "Massachusetts", "composite": 49.8, "dimensions": {"ownership": 14.71, "agency": 85.29, "rootedness": 8.82, "mobility": 75.49, "civic": 64.71}, "raw": {"homeownership": 62.9, "union_density": 14.6, "net_migration": -0.2883, "upward_mobility": 0.4492, "volunteering": 33.1}},
+    "26": {"name": "Michigan", "composite": 48.04, "dimensions": {"ownership": 87.25, "agency": 75.49, "rootedness": 14.71, "mobility": 36.27, "civic": 26.47}, "raw": {"homeownership": 73.3, "union_density": 13.4, "net_migration": -0.1521, "upward_mobility": 0.4126, "volunteering": 26.4}},
+    "27": {"name": "Minnesota", "composite": 70.59, "dimensions": {"ownership": 71.57, "agency": 77.45, "rootedness": 16.67, "mobility": 93.14, "civic": 94.12}, "raw": {"homeownership": 71.0, "union_density": 14.2, "net_migration": -0.1498, "upward_mobility": 0.5074, "volunteering": 40.3}},
+    "28": {"name": "Mississippi", "composite": 37.25, "dimensions": {"ownership": 97.06, "agency": 27.45, "rootedness": 40.2, "mobility": 10.78, "civic": 10.78}, "raw": {"homeownership": 75.8, "union_density": 5.2, "net_migration": -0.0526, "upward_mobility": 0.3673, "volunteering": 20.9}},
+    "29": {"name": "Missouri", "composite": 50.78, "dimensions": {"ownership": 65.69, "agency": 50.0, "rootedness": 53.92, "mobility": 44.12, "civic": 40.2}, "raw": {"homeownership": 70.5, "union_density": 8.6, "net_migration": 0.0283, "upward_mobility": 0.4243, "volunteering": 29.8}},
+    "30": {"name": "Montana", "composite": 80.98, "dimensions": {"ownership": 81.37, "agency": 65.69, "rootedness": 87.25, "mobility": 85.29, "civic": 85.29}, "raw": {"homeownership": 71.9, "union_density": 11.9, "net_migration": 0.2677, "upward_mobility": 0.4957, "volunteering": 37.2}},
+    "31": {"name": "Nebraska", "composite": 65.69, "dimensions": {"ownership": 56.86, "agency": 42.16, "rootedness": 38.24, "mobility": 97.06, "civic": 94.12}, "raw": {"homeownership": 69.5, "union_density": 6.8, "net_migration": -0.0616, "upward_mobility": 0.5332, "volunteering": 40.3}},
+    "32": {"name": "Nevada", "composite": 44.71, "dimensions": {"ownership": 8.82, "agency": 68.63, "rootedness": 69.61, "mobility": 73.53, "civic": 2.94}, "raw": {"homeownership": 61.5, "union_density": 12.1, "net_migration": 0.1602, "upward_mobility": 0.4481, "volunteering": 18.6}},
+    "33": {"name": "New Hampshire", "composite": 59.02, "dimensions": {"ownership": 85.29, "agency": 57.84, "rootedness": 67.65, "mobility": 46.08, "civic": 38.24}, "raw": {"homeownership": 72.9, "union_density": 9.2, "net_migration": 0.1425, "upward_mobility": 0.426, "volunteering": 29.6}},
+    "34": {"name": "New Jersey", "composite": 40.98, "dimensions": {"ownership": 14.71, "agency": 91.18, "rootedness": 10.78, "mobility": 63.73, "civic": 24.51}, "raw": {"homeownership": 62.9, "union_density": 16.2, "net_migration": -0.1773, "upward_mobility": 0.4382, "volunteering": 25.7}},
+    "35": {"name": "New Mexico", "composite": 40.59, "dimensions": {"ownership": 65.69, "agency": 44.12, "rootedness": 48.04, "mobility": 38.24, "civic": 6.86}, "raw": {"homeownership": 70.5, "union_density": 7.5, "net_migration": -0.0006, "upward_mobility": 0.4152, "volunteering": 20.3}},
+    "36": {"name": "New York", "composite": 35.1, "dimensions": {"ownership": 2.94, "agency": 97.06, "rootedness": 0.98, "mobility": 53.92, "civic": 20.59}, "raw": {"homeownership": 52.7, "union_density": 20.6, "net_migration": -0.4721, "upward_mobility": 0.433, "volunteering": 25.5}},
+    "37": {"name": "North Carolina", "composite": 28.63, "dimensions": {"ownership": 23.53, "agency": 0.98, "rootedness": 91.18, "mobility": 8.82, "civic": 18.63}, "raw": {"homeownership": 64.5, "union_density": 2.4, "net_migration": 0.2865, "upward_mobility": 0.3668, "volunteering": 24.9}},
+    "38": {"name": "North Dakota", "composite": 43.53, "dimensions": {"ownership": 20.59, "agency": 21.57, "rootedness": 28.43, "mobility": 99.02, "civic": 48.04}, "raw": {"homeownership": 64.3, "union_density": 5.0, "net_migration": -0.0967, "upward_mobility": 0.571, "volunteering": 30.7}},
+    "39": {"name": "Ohio", "composite": 47.84, "dimensions": {"ownership": 60.78, "agency": 68.63, "rootedness": 34.31, "mobility": 30.39, "civic": 45.1}, "raw": {"homeownership": 69.6, "union_density": 12.1, "net_migration": -0.081, "upward_mobility": 0.4083, "volunteering": 30.3}},
+    "40": {"name": "Oklahoma", "composite": 53.14, "dimensions": {"ownership": 34.31, "agency": 30.39, "rootedness": 79.41, "mobility": 67.65, "civic": 53.92}, "raw": {"homeownership": 66.8, "union_density": 5.3, "net_migration": 0.2009, "upward_mobility": 0.4423, "volunteering": 31.5}},
+    "41": {"name": "Oregon", "composite": 57.06, "dimensions": {"ownership": 18.63, "agency": 87.25, "rootedness": 50.0, "mobility": 48.04, "civic": 81.37}, "raw": {"homeownership": 63.0, "union_density": 15.9, "net_migration": 0.0021, "upward_mobility": 0.4265, "volunteering": 35.7}},
+    "42": {"name": "Pennsylvania", "composite": 55.88, "dimensions": {"ownership": 69.61, "agency": 63.73, "rootedness": 24.51, "mobility": 71.57, "civic": 50.0}, "raw": {"homeownership": 70.8, "union_density": 11.7, "net_migration": -0.1165, "upward_mobility": 0.4461, "volunteering": 31.0}},
+    "44": {"name": "Rhode Island", "composite": 37.65, "dimensions": {"ownership": 10.78, "agency": 82.35, "rootedness": 32.35, "mobility": 61.76, "civic": 0.98}, "raw": {"homeownership": 62.1, "union_density": 14.5, "net_migration": -0.0841, "upward_mobility": 0.4379, "volunteering": 18.5}},
+    "45": {"name": "South Carolina", "composite": 43.73, "dimensions": {"ownership": 75.49, "agency": 4.9, "rootedness": 99.02, "mobility": 4.9, "civic": 34.31}, "raw": {"homeownership": 71.4, "union_density": 2.8, "net_migration": 0.3851, "upward_mobility": 0.3513, "volunteering": 28.8}},
+    "46": {"name": "South Dakota", "composite": 64.51, "dimensions": {"ownership": 53.92, "agency": 2.94, "rootedness": 81.37, "mobility": 95.1, "civic": 89.22}, "raw": {"homeownership": 69.3, "union_density": 2.7, "net_migration": 0.2379, "upward_mobility": 0.5174, "volunteering": 37.8}},
+    "47": {"name": "Tennessee", "composite": 51.76, "dimensions": {"ownership": 60.78, "agency": 18.63, "rootedness": 93.14, "mobility": 18.63, "civic": 67.65}, "raw": {"homeownership": 69.6, "union_density": 4.7, "net_migration": 0.2981, "upward_mobility": 0.3793, "volunteering": 33.2}},
+    "48": {"name": "Texas", "composite": 44.9, "dimensions": {"ownership": 14.71, "agency": 16.67, "rootedness": 95.1, "mobility": 69.61, "civic": 28.43}, "raw": {"homeownership": 62.9, "union_density": 4.5, "net_migration": 0.309, "upward_mobility": 0.4427, "volunteering": 27.4}},
+    "49": {"name": "Utah", "composite": 59.41, "dimensions": {"ownership": 41.18, "agency": 9.8, "rootedness": 59.8, "mobility": 87.25, "civic": 99.02}, "raw": {"homeownership": 68.3, "union_density": 3.7, "net_migration": 0.0465, "upward_mobility": 0.4981, "volunteering": 46.6}},
+    "50": {"name": "Vermont", "composite": 78.63, "dimensions": {"ownership": 93.14, "agency": 79.41, "rootedness": 57.84, "mobility": 65.69, "civic": 97.06}, "raw": {"homeownership": 74.3, "union_density": 14.3, "net_migration": 0.0321, "upward_mobility": 0.4396, "volunteering": 40.5}},
+    "51": {"name": "Virginia", "composite": 43.14, "dimensions": {"ownership": 65.69, "agency": 27.45, "rootedness": 42.16, "mobility": 24.51, "civic": 55.88}, "raw": {"homeownership": 70.5, "union_density": 5.2, "net_migration": -0.0199, "upward_mobility": 0.3959, "volunteering": 31.6}},
+    "53": {"name": "Washington", "composite": 58.43, "dimensions": {"ownership": 26.47, "agency": 89.22, "rootedness": 55.88, "mobility": 59.8, "civic": 60.78}, "raw": {"homeownership": 64.8, "union_density": 16.0, "net_migration": 0.0289, "upward_mobility": 0.4379, "volunteering": 32.8}},
+    "54": {"name": "West Virginia", "composite": 51.37, "dimensions": {"ownership": 99.02, "agency": 52.94, "rootedness": 51.96, "mobility": 40.2, "civic": 12.75}, "raw": {"homeownership": 79.1, "union_density": 8.8, "net_migration": 0.0218, "upward_mobility": 0.4167, "volunteering": 23.0}},
+    "55": {"name": "Wisconsin", "composite": 49.8, "dimensions": {"ownership": 38.24, "agency": 37.25, "rootedness": 44.12, "mobility": 77.45, "civic": 51.96}, "raw": {"homeownership": 68.0, "union_density": 6.4, "net_migration": -0.0185, "upward_mobility": 0.4606, "volunteering": 31.1}},
+    "56": {"name": "Wyoming", "composite": 69.61, "dimensions": {"ownership": 89.22, "agency": 32.35, "rootedness": 65.69, "mobility": 91.18, "civic": 69.61}, "raw": {"homeownership": 73.5, "union_density": 5.6, "net_migration": 0.0846, "upward_mobility": 0.5056, "volunteering": 33.5}}
+  },
+  "dimensions": ["ownership", "agency", "rootedness", "mobility", "civic"],
+  "dim_meta": {
+    "ownership": {"name": "Ownership", "color": "#2B6B8A", "indicator": "Homeownership Rate", "year": "2024"},
+    "agency": {"name": "Agency", "color": "#8B4D5E", "indicator": "Union Membership Rate", "year": "2024"},
+    "rootedness": {"name": "Rootedness", "color": "#8A6D3B", "indicator": "Net Migration Rate", "year": "2022"},
+    "mobility": {"name": "Mobility", "color": "#7A4A7A", "indicator": "Upward Mobility (Opp. Atlas)", "year": "1978-83 cohort"},
+    "civic": {"name": "Civic Voice", "color": "#5B5B8A", "indicator": "Volunteering Rate", "year": "2023"}
+  },
+  "score_range": {"min": 21.18, "max": 80.98, "median": 48.04},
+  "state_count": 51
+};
+
+// Raw indicator labels for tooltip
+const RAW_LABELS = {
+  homeownership: "Homeownership",
+  union_density: "Union membership",
+  net_migration: "Net migration",
+  upward_mobility: "Upward mobility",
+  volunteering: "Volunteering"
+};
+const RAW_FORMATS = {
+  homeownership: v => v.toFixed(1) + "%",
+  union_density: v => v.toFixed(1) + "%",
+  net_migration: v => (v >= 0 ? "+" : "") + (v * 100).toFixed(2) + "%",
+  upward_mobility: v => v.toFixed(4),
+  volunteering: v => v.toFixed(1) + "%"
+};
+const DIM_TO_RAW = {
+  ownership: "homeownership",
+  agency: "union_density",
+  rootedness: "net_migration",
+  mobility: "upward_mobility",
+  civic: "volunteering"
+};
+
+// ── State ──
+let activeDim = "composite";
+let sortCol = "composite";
+let sortAsc = false;
+
+// ── Color scales ──
+const ACCENT = "#5B8FA3";
+const LOW_COLOR = "#F5E6D0";
+const HIGH_COLOR = "#1A4A5A";
+
+function makeColorScale(dim) {
+  if (dim === "composite") {
+    return d3.scaleLinear()
+      .domain([20, 50, 80])
+      .range([LOW_COLOR, ACCENT, HIGH_COLOR])
+      .clamp(true);
+  }
+  const meta = DATA.dim_meta[dim];
+  return d3.scaleLinear()
+    .domain([0, 50, 100])
+    .range([LOW_COLOR, meta.color, d3.color(meta.color).darker(1.2).toString()])
+    .clamp(true);
+}
+
+let colorScale = makeColorScale("composite");
+
+// ── Embed mode ──
+if (new URLSearchParams(window.location.search).get("embed") === "true") {
+  document.body.classList.add("embed");
+}
+
+// ── Build dimension buttons ──
+const selectorEl = document.getElementById("dim-selector");
+DATA.dimensions.forEach(dim => {
+  const btn = document.createElement("button");
+  btn.className = "dim-btn";
+  btn.dataset.dim = dim;
+  btn.textContent = DATA.dim_meta[dim].name;
+  selectorEl.appendChild(btn);
+});
+
+// ── Draw legend gradient ──
+function drawLegend() {
+  const canvas = document.getElementById("legend-canvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  for (let i = 0; i < w; i++) {
+    const t = i / (w - 1);
+    let val;
+    if (activeDim === "composite") {
+      val = 20 + t * 60;
+    } else {
+      val = t * 100;
+    }
+    ctx.fillStyle = colorScale(val);
+    ctx.fillRect(i, 0, 1, h);
+  }
+  // Round corners via clip (just redraw on rounded rect)
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.beginPath();
+  ctx.roundRect(0, 0, w, h, 6);
+  ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+
+  // Update legend labels
+  const labels = document.querySelectorAll(".legend-bar .legend-label");
+  if (activeDim === "composite") {
+    labels[0].textContent = "20";
+    labels[1].textContent = "80";
+  } else {
+    labels[0].textContent = "0";
+    labels[1].textContent = "100";
+  }
+}
+
+function updateLegendTitle() {
+  const el = document.getElementById("legend-title");
+  if (activeDim === "composite") {
+    el.textContent = "Composite Belonging Score";
+  } else {
+    const meta = DATA.dim_meta[activeDim];
+    el.textContent = meta.name + " Score";
+  }
+}
+
+// ── Get score for current view ──
+function getScore(stateData, dim) {
+  if (!stateData) return null;
+  if (dim === "composite") return stateData.composite;
+  return stateData.dimensions[dim];
+}
+
+// ── Map ──
+const svg = d3.select("#map-svg");
+const path = d3.geoPath();
+const detailPanel = document.getElementById("detail-panel");
+const mapWrapper = document.getElementById("map-wrapper");
+
+d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-albers-10m.json").then(us => {
+  const states = topojson.feature(us, us.objects.states);
+
+  svg.selectAll("path")
+    .data(states.features)
+    .join("path")
+    .attr("class", "state-path")
+    .attr("d", path)
+    .attr("fill", d => {
+      const fips = String(d.id).padStart(2, "0");
+      const st = DATA.states[fips];
+      if (!st) return "#E0E0E0";
+      return colorScale(getScore(st, activeDim));
+    })
+    .on("mouseenter", function(event, d) {
+      const fips = String(d.id).padStart(2, "0");
+      const st = DATA.states[fips];
+      if (!st) return;
+
+      d3.select(this).classed("hovered", true);
+      showDetailPanel(st, event);
+    })
+    .on("mousemove", function(event, d) {
+      const fips = String(d.id).padStart(2, "0");
+      const st = DATA.states[fips];
+      if (!st) return;
+      positionPanel(event);
+    })
+    .on("mouseleave", function() {
+      d3.select(this).classed("hovered", false);
+      detailPanel.classList.remove("visible");
+    });
+});
+
+function showDetailPanel(st, event) {
+  let html = `<div class="state-name">${st.name}</div>`;
+  html += `<div class="composite-label">Composite Score</div>`;
+  html += `<div class="composite-score">${st.composite.toFixed(1)}</div>`;
+
+  DATA.dimensions.forEach(dim => {
+    const meta = DATA.dim_meta[dim];
+    const score = st.dimensions[dim];
+    const rawKey = DIM_TO_RAW[dim];
+    const rawVal = st.raw[rawKey];
+    const rawFmt = RAW_FORMATS[rawKey](rawVal);
+
+    html += `<div class="dim-row">
+      <div class="dim-header">
+        <span class="dim-name">${meta.name}</span>
+        <span class="dim-score">${score.toFixed(1)}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${score}%;background:${meta.color}"></div>
+      </div>
+      <div class="raw-value">${meta.indicator}: ${rawFmt} (${meta.year})</div>
+    </div>`;
+  });
+
+  detailPanel.innerHTML = html;
+  detailPanel.classList.add("visible");
+  positionPanel(event);
+}
+
+function positionPanel(event) {
+  const wrapperRect = mapWrapper.getBoundingClientRect();
+  const panelW = 300;
+  const panelH = detailPanel.offsetHeight || 360;
+
+  // Mouse position relative to map wrapper
+  let left = event.clientX - wrapperRect.left + 16;
+  let top = event.clientY - wrapperRect.top - panelH / 2;
+
+  // Flip to left side if would overflow right
+  if (left + panelW > wrapperRect.width) {
+    left = event.clientX - wrapperRect.left - panelW - 16;
+  }
+  // Clamp vertical
+  if (top < 0) top = 8;
+  if (top + panelH > wrapperRect.height) top = wrapperRect.height - panelH - 8;
+
+  detailPanel.style.left = left + "px";
+  detailPanel.style.top = top + "px";
+}
+
+// ── Dimension switching ──
+selectorEl.addEventListener("click", e => {
+  const btn = e.target.closest(".dim-btn");
+  if (!btn) return;
+  const dim = btn.dataset.dim;
+  if (dim === activeDim) return;
+
+  activeDim = dim;
+
+  // Update button states
+  selectorEl.querySelectorAll(".dim-btn").forEach(b => {
+    b.classList.remove("active");
+    b.style.background = "";
+    b.style.borderColor = "";
+    b.style.color = "";
+  });
+  btn.classList.add("active");
+  if (dim === "composite") {
+    btn.style.background = ACCENT;
+    btn.style.borderColor = ACCENT;
+    btn.style.color = "#FFFFFF";
+  } else {
+    const c = DATA.dim_meta[dim].color;
+    btn.style.background = c;
+    btn.style.borderColor = c;
+    btn.style.color = "#FFFFFF";
+  }
+
+  // Rebuild color scale
+  colorScale = makeColorScale(dim);
+
+  // Recolor map
+  svg.selectAll(".state-path")
+    .transition().duration(400)
+    .attr("fill", d => {
+      const fips = String(d.id).padStart(2, "0");
+      const st = DATA.states[fips];
+      if (!st) return "#E0E0E0";
+      return colorScale(getScore(st, dim));
+    });
+
+  // Update legend
+  drawLegend();
+  updateLegendTitle();
+
+  // Update table
+  sortCol = dim;
+  sortAsc = false;
+  buildTable();
+});
+
+// Set initial active button color
+selectorEl.querySelector('.dim-btn[data-dim="composite"]').style.background = ACCENT;
+selectorEl.querySelector('.dim-btn[data-dim="composite"]').style.borderColor = ACCENT;
+selectorEl.querySelector('.dim-btn[data-dim="composite"]').style.color = "#FFFFFF";
+
+// ── Table ──
+const columns = [
+  { key: "rank", label: "#", width: "50px" },
+  { key: "name", label: "State" },
+  { key: "composite", label: "Composite", color: ACCENT },
+  { key: "ownership", label: "Ownership", color: DATA.dim_meta.ownership.color },
+  { key: "agency", label: "Agency", color: DATA.dim_meta.agency.color },
+  { key: "rootedness", label: "Rootedness", color: DATA.dim_meta.rootedness.color },
+  { key: "mobility", label: "Mobility", color: DATA.dim_meta.mobility.color },
+  { key: "civic", label: "Civic Voice", color: DATA.dim_meta.civic.color }
+];
+
+function buildTableHead() {
+  const headRow = document.getElementById("table-head");
+  headRow.innerHTML = "";
+  columns.forEach(col => {
+    const th = document.createElement("th");
+    th.dataset.col = col.key;
+    if (col.key === sortCol) th.classList.add("sorted");
+    const arrow = sortAsc ? "\u25B2" : "\u25BC";
+    th.innerHTML = `${col.label}<span class="sort-arrow">${arrow}</span>`;
+    if (col.key !== "rank") {
+      th.addEventListener("click", () => {
+        if (sortCol === col.key) {
+          sortAsc = !sortAsc;
+        } else {
+          sortCol = col.key;
+          sortAsc = col.key === "name";
+        }
+        buildTable();
+      });
+    }
+    headRow.appendChild(th);
+  });
+}
+
+function buildTable() {
+  // Build array
+  const rows = Object.entries(DATA.states).map(([fips, st]) => ({
+    fips,
+    name: st.name,
+    composite: st.composite,
+    ownership: st.dimensions.ownership,
+    agency: st.dimensions.agency,
+    rootedness: st.dimensions.rootedness,
+    mobility: st.dimensions.mobility,
+    civic: st.dimensions.civic
+  }));
+
+  // Sort
+  rows.sort((a, b) => {
+    let va = a[sortCol], vb = b[sortCol];
+    if (typeof va === "string") {
+      return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    }
+    return sortAsc ? va - vb : vb - va;
+  });
+
+  // Update table title
+  const titleEl = document.getElementById("table-title");
+  if (activeDim === "composite") {
+    titleEl.textContent = "All States Ranked by Composite Score";
+  } else {
+    titleEl.textContent = "All States Ranked by " + DATA.dim_meta[activeDim].name;
+  }
+
+  buildTableHead();
+
+  const tbody = document.getElementById("table-body");
+  tbody.innerHTML = "";
+
+  rows.forEach((row, i) => {
+    const tr = document.createElement("tr");
+
+    columns.forEach(col => {
+      const td = document.createElement("td");
+
+      if (col.key === "rank") {
+        td.className = "rank-cell";
+        td.textContent = i + 1;
+      } else if (col.key === "name") {
+        td.className = "state-cell";
+        td.textContent = row.name;
+      } else {
+        const val = row[col.key];
+        const maxVal = col.key === "composite" ? 100 : 100;
+        const pct = Math.min(val / maxVal * 100, 100);
+        td.innerHTML = `<div class="cell-bar">
+          <div class="cell-bar-track">
+            <div class="cell-bar-fill" style="width:${pct}%;background:${col.color}"></div>
+          </div>
+          <span class="cell-bar-value">${val.toFixed(1)}</span>
+        </div>`;
+      }
+
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+// Initial
+drawLegend();
+updateLegendTitle();
+buildTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Belonging × Shock Absorption — American Dreaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Open Sans', sans-serif;
+    color: #2D2D2D;
+    background: #fff;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .widget {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+  .brand {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #5B8FA3;
+    margin-bottom: 6px;
+  }
+  .title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #2D2D2D;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .tagline {
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 24px;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    height: 520px;
+    margin-bottom: 16px;
+  }
+  .chart-container svg { width: 100%; height: 100%; }
+  .quadrant-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    fill: #CCC;
+    pointer-events: none;
+  }
+  .axis-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    fill: #999;
+  }
+  .dot {
+    cursor: pointer;
+    transition: r 0.2s ease;
+  }
+  .dot:hover {
+    r: 8;
+  }
+  .tooltip {
+    position: absolute;
+    background: #333;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1.4;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    max-width: 220px;
+  }
+  .tooltip strong { color: #7EC8E3; }
+  .methodology {
+    font-size: 11px;
+    color: #999;
+    border-top: 1px solid #EEE;
+    padding-top: 16px;
+    margin-top: 16px;
+  }
+  .methodology summary {
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #999;
+  }
+  .methodology p { margin: 8px 0; }
+  .footer {
+    font-size: 10px;
+    color: #CCC;
+    margin-top: 12px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="widget">
+  <div class="brand">American Dreaming</div>
+  <div class="title">Belonging × Shock Absorption</div>
+  <div class="tagline">20 countries — where social fabric meets fiscal resilience</div>
+  <div class="chart-container" id="chart"></div>
+  <div class="tooltip" id="tooltip"></div>
+  <details class="methodology">
+    <summary>Methodology &amp; Sources</summary>
+    <p><strong>Belonging Index (x-axis):</strong> Composite of Ownership (WID wealth/income distribution, World Bank Gini),
+    Agency (ILO union density, CB coverage, labour share), and Community Resilience (WVS trust, IDEA voter turnout).
+    v0.1 — 9 indicators, equal-weighted within dimensions. US ranks 17th of 20.</p>
+    <p><strong>Shock Absorption (y-axis):</strong> Fiscal headroom measured by debt-to-GDP (IMF/WB, inverted),
+    current account balance (WB), reserve currency status (tiered), and central bank independence (Garriga CBI proxy).
+    Equal-weighted, 0-100 scale.</p>
+    <p><strong>Quadrants:</strong> Median split. Upper-right = resilient (high belonging + high fiscal headroom).
+    Lower-left = structurally fragile (low belonging + low fiscal headroom).
+    Upper-left = stable but hollow (fiscal capacity without social fabric).
+    Lower-right = fragile stability (social fabric without fiscal capacity).</p>
+  </details>
+  <div class="footer">Phase C — Global Belonging Index v0.1 + Shock Absorption Capacity &middot; March 2026</div>
+</div>
+<script>
+var DATA = [{"iso3": "USA", "name": "United States", "belonging": 39.9, "shock": 60.6, "debt_gdp": 123.0, "ca_balance": -3.0, "reserve": 100, "cbi": 85}, {"iso3": "GBR", "name": "United Kingdom", "belonging": 52.5, "shock": 58.1, "debt_gdp": 101.0, "ca_balance": -3.0, "reserve": 80, "cbi": 85}, {"iso3": "DEU", "name": "Germany", "belonging": 59.8, "shock": 78.6, "debt_gdp": 63.0, "ca_balance": 6.0, "reserve": 80, "cbi": 90}, {"iso3": "FRA", "name": "France", "belonging": 59.4, "shock": 59.1, "debt_gdp": 111.0, "ca_balance": -1.0, "reserve": 80, "cbi": 80}, {"iso3": "NOR", "name": "Norway", "belonging": 78.1, "shock": 80.7, "debt_gdp": 40.0, "ca_balance": 12.0, "reserve": 40, "cbi": 88}, {"iso3": "SWE", "name": "Sweden", "belonging": 82.6, "shock": 70.3, "debt_gdp": 33.0, "ca_balance": 5.0, "reserve": 40, "cbi": 90}, {"iso3": "CHE", "name": "Switzerland", "belonging": 57.4, "shock": 85.4, "debt_gdp": 28.0, "ca_balance": 7.0, "reserve": 80, "cbi": 95}, {"iso3": "JPN", "name": "Japan", "belonging": 42.7, "shock": 49.6, "debt_gdp": 252.0, "ca_balance": 3.5, "reserve": 80, "cbi": 75}, {"iso3": "IND", "name": "India", "belonging": 44.1, "shock": 41.5, "debt_gdp": 82.0, "ca_balance": -1.5, "reserve": 20, "cbi": 60}, {"iso3": "CHN", "name": "China", "belonging": 61.9, "shock": 41.4, "debt_gdp": 83.0, "ca_balance": 1.5, "reserve": 40, "cbi": 20}, {"iso3": "DNK", "name": "Denmark", "belonging": 86.5, "shock": 77.8, "debt_gdp": 29.0, "ca_balance": 10.0, "reserve": 40, "cbi": 85}, {"iso3": "KOR", "name": "South Korea", "belonging": 46.2, "shock": 55.7, "debt_gdp": 55.0, "ca_balance": 3.0, "reserve": 20, "cbi": 75}, {"iso3": "BRA", "name": "Brazil", "belonging": 36.6, "shock": 41.7, "debt_gdp": 87.0, "ca_balance": -2.5, "reserve": 20, "cbi": 70}, {"iso3": "MEX", "name": "Mexico", "belonging": 16.8, "shock": 46.8, "debt_gdp": 57.0, "ca_balance": -1.5, "reserve": 20, "cbi": 70}, {"iso3": "AUS", "name": "Australia", "belonging": 64.0, "shock": 60.5, "debt_gdp": 50.0, "ca_balance": 1.0, "reserve": 40, "cbi": 85}, {"iso3": "CAN", "name": "Canada", "belonging": 54.9, "shock": 51.7, "debt_gdp": 106.0, "ca_balance": -0.5, "reserve": 40, "cbi": 85}, {"iso3": "POL", "name": "Poland", "belonging": 45.7, "shock": 52.0, "debt_gdp": 51.0, "ca_balance": 0.5, "reserve": 20, "cbi": 75}, {"iso3": "NLD", "name": "Netherlands", "belonging": 73.8, "shock": 84.2, "debt_gdp": 46.0, "ca_balance": 9.0, "reserve": 80, "cbi": 85}, {"iso3": "ARG", "name": "Argentina", "belonging": 46.7, "shock": 25.7, "debt_gdp": 85.0, "ca_balance": -1.0, "reserve": 0, "cbi": 15}, {"iso3": "ZAF", "name": "South Africa", "belonging": 20.3, "shock": 39.0, "debt_gdp": 74.0, "ca_balance": -2.0, "reserve": 0, "cbi": 70}];
+var BEL_MEDIAN = 54.9;
+var SHOCK_MEDIAN = 58.1;
+
+var container = document.getElementById('chart');
+var rect = container.getBoundingClientRect();
+var W = container.offsetWidth || 760;
+var H = 520;
+var margin = {top: 30, right: 30, bottom: 50, left: 55};
+var w = W - margin.left - margin.right;
+var h = H - margin.top - margin.bottom;
+
+var svg = d3.select('#chart').append('svg')
+  .attr('viewBox', '0 0 ' + W + ' ' + H)
+  .append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+var x = d3.scaleLinear().domain([0, 100]).range([0, w]);
+var y = d3.scaleLinear().domain([0, 100]).range([h, 0]);
+
+// Quadrant backgrounds
+svg.append('rect').attr('x', x(BEL_MEDIAN)).attr('y', 0).attr('width', w - x(BEL_MEDIAN)).attr('height', y(SHOCK_MEDIAN))
+  .attr('fill', '#E8F5E9').attr('opacity', 0.4);
+svg.append('rect').attr('x', 0).attr('y', y(SHOCK_MEDIAN)).attr('width', x(BEL_MEDIAN)).attr('height', h - y(SHOCK_MEDIAN))
+  .attr('fill', '#FFEBEE').attr('opacity', 0.4);
+svg.append('rect').attr('x', 0).attr('y', 0).attr('width', x(BEL_MEDIAN)).attr('height', y(SHOCK_MEDIAN))
+  .attr('fill', '#FFF3E0').attr('opacity', 0.3);
+svg.append('rect').attr('x', x(BEL_MEDIAN)).attr('y', y(SHOCK_MEDIAN)).attr('width', w - x(BEL_MEDIAN)).attr('height', h - y(SHOCK_MEDIAN))
+  .attr('fill', '#E3F2FD').attr('opacity', 0.3);
+
+// Quadrant labels
+svg.append('text').attr('class', 'quadrant-label')
+  .attr('x', x(BEL_MEDIAN) + (w - x(BEL_MEDIAN))/2).attr('y', 16).attr('text-anchor', 'middle')
+  .text('RESILIENT');
+svg.append('text').attr('class', 'quadrant-label')
+  .attr('x', x(BEL_MEDIAN)/2).attr('y', h - 8).attr('text-anchor', 'middle')
+  .text('STRUCTURALLY FRAGILE');
+svg.append('text').attr('class', 'quadrant-label')
+  .attr('x', x(BEL_MEDIAN)/2).attr('y', 16).attr('text-anchor', 'middle')
+  .text('STABLE BUT HOLLOW');
+svg.append('text').attr('class', 'quadrant-label')
+  .attr('x', x(BEL_MEDIAN) + (w - x(BEL_MEDIAN))/2).attr('y', h - 8).attr('text-anchor', 'middle')
+  .text('FRAGILE STABILITY');
+
+// Median lines
+svg.append('line').attr('x1', x(BEL_MEDIAN)).attr('x2', x(BEL_MEDIAN)).attr('y1', 0).attr('y2', h)
+  .attr('stroke', '#DDD').attr('stroke-width', 1).attr('stroke-dasharray', '4,3');
+svg.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(SHOCK_MEDIAN)).attr('y2', y(SHOCK_MEDIAN))
+  .attr('stroke', '#DDD').attr('stroke-width', 1).attr('stroke-dasharray', '4,3');
+
+// Axes
+svg.append('g').attr('transform', 'translate(0,' + h + ')')
+  .call(d3.axisBottom(x).ticks(5).tickFormat(function(d) { return d; }))
+  .selectAll('text').attr('fill', '#999').attr('font-size', '10px');
+svg.append('g')
+  .call(d3.axisLeft(y).ticks(5).tickFormat(function(d) { return d; }))
+  .selectAll('text').attr('fill', '#999').attr('font-size', '10px');
+
+// Axis labels
+svg.append('text').attr('class', 'axis-label')
+  .attr('x', w/2).attr('y', h + 40).attr('text-anchor', 'middle')
+  .text('Belonging Index \u2192');
+svg.append('text').attr('class', 'axis-label')
+  .attr('transform', 'rotate(-90)').attr('x', -h/2).attr('y', -42).attr('text-anchor', 'middle')
+  .text('Shock Absorption \u2192');
+
+// Color by quadrant
+function dotColor(d) {
+  if (d.belonging >= BEL_MEDIAN && d.shock >= SHOCK_MEDIAN) return '#4CAF50';
+  if (d.belonging < BEL_MEDIAN && d.shock < SHOCK_MEDIAN) return '#E53935';
+  if (d.belonging < BEL_MEDIAN && d.shock >= SHOCK_MEDIAN) return '#FF9800';
+  return '#42A5F5';
+}
+
+// Dots
+var tooltip = d3.select('#tooltip');
+svg.selectAll('.dot').data(DATA).enter()
+  .append('circle').attr('class', 'dot')
+  .attr('cx', function(d) { return x(d.belonging); })
+  .attr('cy', function(d) { return y(d.shock); })
+  .attr('r', 6)
+  .attr('fill', function(d) { return dotColor(d); })
+  .attr('stroke', '#fff').attr('stroke-width', 1.5)
+  .attr('opacity', 0.85)
+  .on('mouseover', function(event, d) {
+    tooltip.style('opacity', 1)
+      .html('<strong>' + d.name + '</strong><br>' +
+        'Belonging: ' + d.belonging + '<br>' +
+        'Shock Absorption: ' + d.shock.toFixed(1) + '<br>' +
+        'Debt/GDP: ' + d.debt_gdp + '%<br>' +
+        'Current Account: ' + (d.ca_balance >= 0 ? '+' : '') + d.ca_balance + '% GDP')
+      .style('left', (event.offsetX + 12) + 'px')
+      .style('top', (event.offsetY - 10) + 'px');
+  })
+  .on('mouseout', function() { tooltip.style('opacity', 0); });
+
+// Country labels
+svg.selectAll('.country-label').data(DATA).enter()
+  .append('text')
+  .attr('x', function(d) { return x(d.belonging) + 8; })
+  .attr('y', function(d) { return y(d.shock) + 3; })
+  .attr('font-size', '9px')
+  .attr('font-family', "'Open Sans', sans-serif")
+  .attr('font-weight', '600')
+  .attr('fill', '#666')
+  .text(function(d) { return d.iso3; });
+</script>
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regime Classifier — American Dreaming</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #07070d;
+      --bg-card:    #0b0b18;
+      --bg-card-2:  #0f0f1e;
+      --border:     #161628;
+      --border-2:   #1e1e34;
+      --text:       #d2d5ed;
+      --text-2:     #52547a;
+      --text-3:     #252542;
+      --red:        #ff3a4e;
+      --amber:      #f5a623;
+      --green:      #0fcf92;
+      --coral:      #ff5533;
+      --coral-dim:  rgba(255,85,51,0.3);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 44px 24px 80px;
+    }
+
+    /* ── Header ── */
+    .eyebrow {
+      font-family: 'SF Mono', Consolas, 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: var(--text-2);
+      max-width: 500px;
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    .timestamp {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-3);
+      margin-bottom: 52px;
+    }
+
+    /* ── Triangle ── */
+    .triangle-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 8px 4px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .triangle-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ── Inputs ── */
+    .inputs-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px 28px;
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 22px;
+    }
+
+    .input-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .input-row {}
+
+    .input-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 9px;
+    }
+
+    .input-name {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .input-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .input-score {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .badge {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .badge-red   { color: var(--red);   background: rgba(255,58,78,0.10);  border: 1px solid rgba(255,58,78,0.22); }
+    .badge-amber { color: var(--amber); background: rgba(245,166,35,0.10); border: 1px solid rgba(245,166,35,0.22); }
+    .badge-green { color: var(--green); background: rgba(15,207,146,0.10); border: 1px solid rgba(15,207,146,0.22); }
+
+    .bar-track {
+      height: 5px;
+      background: var(--border-2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .fill-red   { background: var(--red); }
+    .fill-amber { background: var(--amber); }
+    .fill-green { background: var(--green); }
+
+    .input-note {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 5px;
+    }
+
+    /* ── Scenarios ── */
+    .scenarios-wrap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+
+    .scenario-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px;
+      position: relative;
+    }
+
+    .scenario-card.lead {
+      border-color: rgba(255,85,51,0.45);
+      background: linear-gradient(150deg, rgba(255,85,51,0.07) 0%, var(--bg-card) 55%);
+    }
+
+    .s-year {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-2);
+      margin-bottom: 10px;
+    }
+
+    .scenario-card.lead .s-year {
+      color: var(--coral);
+    }
+
+    .s-pct {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text-3);
+      margin-bottom: 14px;
+    }
+
+    .scenario-card.lead .s-pct {
+      color: var(--text);
+    }
+
+    .s-pct-unit {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-2);
+      letter-spacing: 0;
+    }
+
+    .s-bar {
+      height: 3px;
+      background: var(--border-2);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .s-bar-fill-lead   { height: 100%; background: var(--coral); border-radius: 2px; }
+    .s-bar-fill-dim    { height: 100%; background: var(--border-2); border-radius: 2px; }
+    .s-bar-fill-amber  { height: 100%; background: var(--amber); opacity: 0.5; border-radius: 2px; }
+
+    .s-label {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-2);
+    }
+
+    .scenario-card.lead .s-label {
+      color: var(--text);
+    }
+
+    /* ── Scenario tooltips ── */
+    .s-tooltip {
+      display: none;
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      padding: 20px;
+      background: rgba(7, 7, 13, 0.96);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-2);
+      z-index: 10;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .scenario-card.lead .s-tooltip {
+      border-color: rgba(255, 85, 51, 0.40);
+    }
+
+    .scenario-card:hover .s-tooltip {
+      display: flex;
+    }
+
+    .s-tooltip-label {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+
+    .s-tooltip-body {
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .scenario-card.lead .s-tooltip-body {
+      color: #e8d8d4;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--text-3);
+    }
+
+    footer b {
+      color: var(--text-2);
+    }
+
+    /* ── Pulse animation ── */
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; r: 18; }
+      50%       { opacity: 0.15; r: 26; }
+    }
+
+    .dot-pulse {
+      animation: pulse 2.8s ease-in-out infinite;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      h1 { font-size: 36px; }
+      .scenarios-wrap { grid-template-columns: 1fr; }
+      .container { padding: 28px 16px 60px; }
+      .inputs-wrap { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="eyebrow">American Dreaming · Regime Classifier · March 2026</div>
+  <h1>Where are we?</h1>
+  <p class="subtitle">Three historical moments share a common structure with the present. This instrument measures which one we most resemble — and what that implies.</p>
+  <p class="timestamp">Static build · Hardcoded current values · Live data pipeline: Phase B/C pending</p>
+
+  <!-- Triangle -->
+  <div class="triangle-wrap">
+    <!--
+      Triangle vertices:
+        1989 (top):         (300, 75)
+        1848 (bottom-left): (60,  495)
+        1938 (bottom-right):(540, 495)
+
+      Barycentric position = w_1848 · V_1848 + w_1938 · V_1938 + w_1989 · V_1989
+      Current (55%, 35%, 10%):
+        x = 0.55*60 + 0.35*540 + 0.10*300 = 33 + 189 + 30 = 252
+        y = 0.55*495 + 0.35*495 + 0.10*75 = 272.25 + 173.25 + 7.5 = 453
+
+      12-month trail (bi-monthly, oldest→newest):
+        -12mo (40%,35%,25%): x=0.40*60+0.35*540+0.25*300=24+189+75=288,  y=0.40*495+0.35*495+0.25*75=198+173.25+18.75=390
+        -10mo (43%,35%,22%): x=25.8+189+66=280.8, y=212.85+173.25+16.5=402.6
+        -8mo  (46%,35%,19%): x=27.6+189+57=273.6, y=227.7+173.25+14.25=415.2
+        -6mo  (49%,35%,16%): x=29.4+189+48=266.4, y=242.55+173.25+12=427.8
+        -4mo  (52%,35%,13%): x=31.2+189+39=259.2, y=257.4+173.25+9.75=440.4
+        -2mo  (54%,35%,11%): x=32.4+189+33=254.4, y=267.3+173.25+8.25=448.8
+        now   (55%,35%,10%): (252, 453)
+    -->
+    <svg viewBox="0 0 600 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Regime triangle showing current position 55% toward 1848, 35% toward 1938, 10% toward 1989">
+      <defs>
+        <!-- Vertex zone glows (subtle) -->
+        <radialGradient id="zone1989" cx="50%" cy="13%" r="50%" gradientUnits="objectBoundingBox">
+          <stop offset="0%"   stop-color="#0fcf92" stop-opacity="0.10"/>
+          <stop offset="100%" stop-color="#0fcf92" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="zone1848" cx="10%" cy="87%" r="55%" gradientUnits="objectBoundingBox">
+          <stop offset="0%"   stop-color="#ff3a4e" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#ff3a4e" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="zone1938" cx="90%" cy="87%" r="55%" gradientUnits="objectBoundingBox">
+          <stop offset="0%"   stop-color="#f5a623" stop-opacity="0.10"/>
+          <stop offset="100%" stop-color="#f5a623" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Dot glow -->
+        <radialGradient id="dotGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#ff5533" stop-opacity="0.55"/>
+          <stop offset="50%"  stop-color="#ff5533" stop-opacity="0.20"/>
+          <stop offset="100%" stop-color="#ff5533" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Clip to triangle -->
+        <clipPath id="triClip">
+          <polygon points="300,75 60,495 540,495"/>
+        </clipPath>
+      </defs>
+
+      <!-- Triangle fill + zone glows (clipped) -->
+      <polygon points="300,75 60,495 540,495" fill="#090916"/>
+      <rect x="0" y="0" width="600" height="570" fill="url(#zone1989)" clip-path="url(#triClip)"/>
+      <rect x="0" y="0" width="600" height="570" fill="url(#zone1848)" clip-path="url(#triClip)"/>
+      <rect x="0" y="0" width="600" height="570" fill="url(#zone1938)" clip-path="url(#triClip)"/>
+
+      <!-- Triangle border -->
+      <polygon points="300,75 60,495 540,495" fill="none" stroke="#1c1c38" stroke-width="1.5"/>
+
+      <!-- Centroid lines (very faint) — centroid at (300, 355) -->
+      <line x1="300" y1="75"  x2="300" y2="355" stroke="#131328" stroke-width="0.75" stroke-dasharray="4,7"/>
+      <line x1="60"  y1="495" x2="300" y2="355" stroke="#131328" stroke-width="0.75" stroke-dasharray="4,7"/>
+      <line x1="540" y1="495" x2="300" y2="355" stroke="#131328" stroke-width="0.75" stroke-dasharray="4,7"/>
+      <circle cx="300" cy="355" r="2" fill="#1c1c38"/>
+
+      <!-- Trail: 12-month path (oldest → newest) -->
+      <polyline
+        points="288,390 280.8,402.6 273.6,415.2 266.4,427.8 259.2,440.4 254.4,448.8 252,453"
+        fill="none"
+        stroke="#ff5533"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-opacity="0.30"
+      />
+
+      <!-- Trail dots (fading in, oldest = most transparent) -->
+      <circle cx="288"   cy="390"   r="2.5" fill="#ff5533" opacity="0.12"/>
+      <circle cx="280.8" cy="402.6" r="2.8" fill="#ff5533" opacity="0.20"/>
+      <circle cx="273.6" cy="415.2" r="3.0" fill="#ff5533" opacity="0.28"/>
+      <circle cx="266.4" cy="427.8" r="3.2" fill="#ff5533" opacity="0.38"/>
+      <circle cx="259.2" cy="440.4" r="3.5" fill="#ff5533" opacity="0.50"/>
+      <circle cx="254.4" cy="448.8" r="4.0" fill="#ff5533" opacity="0.64"/>
+
+      <!-- Dot glow halo (animated pulse) -->
+      <circle cx="252" cy="453" r="18" fill="url(#dotGlow)" class="dot-pulse"/>
+
+      <!-- Current dot -->
+      <circle cx="252" cy="453" r="7.5" fill="#ff5533"/>
+      <circle cx="252" cy="453" r="7.5" fill="none" stroke="#ff7a60" stroke-width="1.5"/>
+
+      <!-- "NOW" label -->
+      <text x="268" y="448"
+        font-family="'SF Mono', Consolas, monospace"
+        font-size="9.5"
+        font-weight="600"
+        fill="#ff7a60"
+        letter-spacing="0.08em"
+        opacity="0.9">NOW</text>
+
+      <!-- Vertex: 1989 (top) -->
+      <text x="300" y="50"
+        text-anchor="middle"
+        font-family="'SF Mono', Consolas, monospace"
+        font-size="17"
+        font-weight="700"
+        fill="#0fcf92">1989</text>
+      <text x="300" y="64"
+        text-anchor="middle"
+        font-family="'SF Mono', Consolas, monospace"
+        font-size="8.5"
+        fill="#0fcf92"
+        opacity="0.65"
+        letter-spacing="0.10em">MANAGED RESOLUTION</text>
+
+      <!-- Vertex: 1848 (bottom-left) -->
+      <text x="60" y="522"
+        text-anchor="middle"
+        font-family="'SF Mono', Consolas, monospace"
+        font-size="17"
+        font-weight="700"
+        fill="#ff3a4e">1848</text>
+      <text x="60" y="536"
+        text-anchor="middle"
+        font-family="'SF Mono', Consolas, monospace"
+        font-size="8"
+        fill="#ff3a4e"
+        opacity="0.65"
+        letter-spacing="0.09em">LEGITIMACY COLLAPSE</text>
+
+      <!-- Vertex: 1938 (bottom-right) -->
+      <text x="540" y="522"
+        text-anchor="middle"
+        font-family="'SF Mono', Consolas, monospace"
+        font-size="17"
+        font-weight="700"
+        fill="#f5a623">1938</text>
+      <text x="540" y="536"
+        text-anchor="middle"
+        font-family="'SF Mono', Consolas, monospace"
+        font-size="8"
+        fill="#f5a623"
+        opacity="0.65"
+        letter-spacing="0.09em">GREAT POWER MISCALC.</text>
+
+      <!-- Legend (top-right) -->
+      <circle cx="368" cy="58" r="2.5" fill="#ff5533" opacity="0.25"/>
+      <line x1="372" y1="58" x2="392" y2="58" stroke="#ff5533" stroke-width="1.5" stroke-opacity="0.30"/>
+      <circle cx="396" cy="58" r="4"   fill="#ff5533" opacity="0.75"/>
+      <text x="404" y="62"
+        font-family="'SF Mono', Consolas, monospace"
+        font-size="9"
+        fill="#52547a"
+        letter-spacing="0.06em">12-MONTH TRAIL →</text>
+    </svg>
+  </div>
+
+  <!-- Signal Inputs -->
+  <div class="inputs-wrap">
+    <div class="section-label">Signal Inputs</div>
+    <div class="input-rows">
+
+      <!-- Belonging Score -->
+      <div class="input-row">
+        <div class="input-header">
+          <span class="input-name">Belonging Score</span>
+          <div class="input-right">
+            <span class="input-score">35 / 100</span>
+            <span class="badge badge-red">↓ Declining</span>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill fill-red" style="width: 35%"></div>
+        </div>
+      </div>
+
+      <!-- Casino Era -->
+      <div class="input-row">
+        <div class="input-header">
+          <span class="input-name">Casino Era</span>
+          <div class="input-right">
+            <span class="input-score">85 / 100</span>
+            <span class="badge badge-red">→ Stable High</span>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill fill-red" style="width: 85%"></div>
+        </div>
+      </div>
+
+      <!-- Distress Index -->
+      <div class="input-row">
+        <div class="input-header">
+          <span class="input-name">Distress Index</span>
+          <div class="input-right">
+            <span class="input-score">68 / 100</span>
+            <span class="badge badge-amber">↑ Rising</span>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill fill-amber" style="width: 68%"></div>
+        </div>
+      </div>
+
+      <!-- AI Displacement -->
+      <div class="input-row">
+        <div class="input-header">
+          <span class="input-name">AI Displacement Velocity</span>
+          <div class="input-right">
+            <span class="input-score">75 / 100</span>
+            <span class="badge badge-amber">→ Fast (2–5yr)</span>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill fill-amber" style="width: 75%"></div>
+        </div>
+        <div class="input-note">Swing variable — Fast velocity closes the 1989 scenario</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scenario Confidence Cards -->
+  <div class="scenarios-wrap">
+
+    <div class="scenario-card lead">
+      <div class="s-year">1848</div>
+      <div class="s-pct">55<span class="s-pct-unit">%</span></div>
+      <div class="s-bar"><div class="s-bar-fill-lead" style="width:55%"></div></div>
+      <div class="s-label">Domestic legitimacy collapse. Formal power holds while consent evaporates. Transnational eruption.</div>
+      <div class="s-tooltip">
+        <div class="s-tooltip-label">Causal fingerprint</div>
+        <div class="s-tooltip-body">Domestic legitimacy collapse precedes and drives external instability — not the reverse. When consent evaporates, state power becomes coercive without purpose. The 1848 wave spread not because revolutionaries coordinated, but because the underlying conditions were identical everywhere at once.</div>
+      </div>
+    </div>
+
+    <div class="scenario-card">
+      <div class="s-year">1938</div>
+      <div class="s-pct" style="color: #3a3a60;">35<span class="s-pct-unit">%</span></div>
+      <div class="s-bar"><div class="s-bar-fill-amber" style="width:35%"></div></div>
+      <div class="s-label">Great power miscalculation. External and domestic collapse align. War is the outcome, not the cause.</div>
+      <div class="s-tooltip">
+        <div class="s-tooltip-label">Causal fingerprint</div>
+        <div class="s-tooltip-body">Domestic economic failure and political radicalization create conditions for external miscalculation. Leaders read weakness at home as requiring strength abroad. The conflict is downstream of collapse already in progress — a final proof of failure, not its origin.</div>
+      </div>
+    </div>
+
+    <div class="scenario-card">
+      <div class="s-year">1989</div>
+      <div class="s-pct" style="color: #222238;">10<span class="s-pct-unit">%</span></div>
+      <div class="s-bar"><div class="s-bar-fill-dim" style="width:10%"></div></div>
+      <div class="s-label">Managed resolution. Institutions absorb the shock. Elites make deals. System reconfigures without breaking.</div>
+      <div class="s-tooltip">
+        <div class="s-tooltip-label">Causal fingerprint</div>
+        <div class="s-tooltip-body">Managed resolution requires institutional capacity and elite willingness to absorb dissent through reform. The window is narrow and requires top-down concessions before pressure becomes uncontrollable. Currently blocked by Casino Era score (85) and declining Belonging (35).</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <b>American Dreaming — Regime Classifier</b> · This is a structured comparison, not a prediction. Current inputs are hardcoded (static v1.0). Confidence scores represent relative resemblance to historical fingerprints, not probability of occurrence. Live data pipeline (Seam + Flint → classifier → visualization) is in development. <b>signals.americandreaming.us/regime</b>
+  </footer>
+
+</div>
+</body>
+</html>
